@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${title}">Cow Form</title>
+</head>
+<body>
+    <h1 th:text="${title}">Add/Edit Cow</h1>
+    
+    <!-- Error Messages -->
+    <div th:if="${error}" style="color: red;">
+        <p th:text="${error}"></p>
+    </div>
+    
+    <form th:action="@{/cows/save}" th:object="${cow}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+        
+        <div>
+            <label>Name:</label>
+            <input type="text" th:field="*{name}" required/>
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
+        </div>
+        
+        <div>
+            <label>Ear Tag Number:</label>
+            <input type="text" th:field="*{earTagNumber}" required/>
+            <span th:if="${#fields.hasErrors('earTagNumber')}" th:errors="*{earTagNumber}" style="color: red;"></span>
+        </div>
+        
+        <div>
+            <label>Breed:</label>
+            <input type="text" th:field="*{breed}"/>
+        </div>
+        
+        <div>
+            <label>Date of Birth:</label>
+            <input type="date" th:field="*{dateOfBirth}"/>
+        </div>
+        
+        <div>
+            <label>Gender:</label>
+            <select th:field="*{gender}">
+                <option value="">Select Gender</option>
+                <option th:each="gender : ${genders}" 
+                        th:value="${gender}" 
+                        th:text="${gender}"></option>
+            </select>
+        </div>
+        
+        <div>
+            <label>Status:</label>
+            <select th:field="*{status}">
+                <option value="">Select Status</option>
+                <option th:each="status : ${cowStatuses}" 
+                        th:value="${status}" 
+                        th:text="${status}"></option>
+            </select>
+        </div>
+        
+        <div>
+            <label>Farmer:</label>
+            <select th:field="*{farmer.id}">
+                <option value="">Select Farmer</option>
+                <option th:each="farmer : ${farmers}" 
+                        th:value="${farmer.id}" 
+                        th:text="${farmer.name}"></option>
+            </select>
+            <span th:if="${#fields.hasErrors('farmer')}" th:errors="*{farmer}" style="color: red;"></span>
+        </div>
+        
+        <button type="submit">Save Cow</button>
+        <a th:href="@{/cows}">Cancel</a>
+    </form>
+</body>
+</html>

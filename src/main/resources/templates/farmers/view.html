@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title th:text="${farmer.name} + ' - Farmer Details - Dairy Farming System'">Farmer Details - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-user fa-2x text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-0" th:text="${farmer.name}">John Doe</h1>
+                            <p class="text-muted mb-0" th:text="'Farmer ID: F-' + ${farmer.id}">Farmer ID: F-001</p>
+                        </div>
+                    </div>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/farmers}" class="btn btn-outline-secondary me-2">
+                            <i class="fas fa-arrow-left me-1"></i> Back
+                        </a>
+                        <a th:href="@{/farmers/edit/{id}(id=${farmer.id})}" class="btn btn-warning me-2">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        <a th:href="@{/cows/add?farmerId={id}(id=${farmer.id})}" class="btn btn-primary">
+                            <i class="fas fa-cow me-1"></i> Add Cow
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Farmer Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4" th:text="${farmer.cows.size()}">15</div>
+                                <div class="text-muted">Total Cows</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4" th:text="${farmerStats?.milkingCows ?: 0}">12</div>
+                                <div class="text-muted">Milking Cows</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4" th:text="${farmerStats?.avgMilkProduction ?: 0} + ' L'">285 L</div>
+                                <div class="text-muted">Daily Production</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-warning fw-bold fs-4" th:text="'$' + ${farmerStats?.monthlyRevenue ?: 0}">$4,275</div>
+                                <div class="text-muted">Monthly Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Farmer Information -->
+                    <div class="col-md-6">
+                        <div class="card dashboard-card mb-4">
+                            <div class="card-header">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Farmer Information
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-envelope me-1 text-muted"></i>Email:</strong>
+                                        <div th:if="${farmer.email}" th:text="${farmer.email}">john@example.com</div>
+                                        <div th:unless="${farmer.email}" class="text-muted">Not provided</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-phone me-1 text-muted"></i>Phone:</strong>
+                                        <div th:text="${farmer.phone}">+1 234 567 890</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-calendar-alt me-1 text-muted"></i>Registration Date:</strong>
+                                        <div th:text="${#temporals.format(farmer.registrationDate, 'dd MMMM yyyy')}">15 January 2024</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-user-check me-1 text-muted"></i>Status:</strong>
+                                        <div>
+                                            <span th:if="${farmer.active == null || farmer.active}" 
+                                                  class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Active
+                                            </span>
+                                            <span th:unless="${farmer.active == null || farmer.active}" 
+                                                  class="badge bg-danger">
+                                                <i class="fas fa-times me-1"></i>Inactive
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <strong><i class="fas fa-map-marker-alt me-1 text-muted"></i>Address:</strong>
+                                        <div th:if="${farmer.address}" th:text="${farmer.address}" class="text-preline">123 Farm Road, Dairyville, DV 12345</div>
+                                        <div th:unless="${farmer.address}" class="text-muted">Not provided</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Farm Information -->
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-tractor me-2"></i>
+                                Farm Information
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-ruler-combined me-1 text-muted"></i>Farm Size:</strong>
+                                        <div th:if="${farmer.farmSize}" th:text="${farmer.farmSize} + ' acres'">50 acres</div>
+                                        <div th:unless="${farmer.farmSize}" class="text-muted">Not specified</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-dairy-products me-1 text-muted"></i>Farm Type:</strong>
+                                        <div th:if="${farmer.farmType}" th:text="${farmer.farmType}">Dairy Farm</div>
+                                        <div th:unless="${farmer.farmType}" class="text-muted">Not specified</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong><i class="fas fa-graduation-cap me-1 text-muted"></i>Experience:</strong>
+                                        <div th:if="${farmer.experienceYears}" th:text="${farmer.experienceYears} + ' years'">10 years</div>
+                                        <div th:unless="${farmer.experienceYears}" class="text-muted">Not specified</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <strong><i class="fas fa-sticky-note me-1 text-muted"></i>Notes:</strong>
+                                        <div th:if="${farmer.notes}" th:text="${farmer.notes}" class="text-preline text-muted">Dedicated farmer with excellent animal care standards.</div>
+                                        <div th:unless="${farmer.notes}" class="text-muted">No additional notes</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cows and Performance -->
+                    <div class="col-md-6">
+                        <!-- Assigned Cows -->
+                        <div class="card dashboard-card mb-4">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-cow me-2"></i>Assigned Cows</span>
+                                <span class="badge bg-primary" th:text="${farmer.cows.size()} + ' cows'">15 cows</span>
+                            </div>
+                            <div class="card-body">
+                                <div th:if="${farmer.cows.empty}" class="text-center py-4">
+                                    <i class="fas fa-cow fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No Cows Assigned</h5>
+                                    <p class="text-muted">This farmer doesn't have any cows assigned yet.</p>
+                                    <a th:href="@{/cows/add?farmerId={id}(id=${farmer.id})}" class="btn btn-primary">
+                                        <i class="fas fa-plus me-1"></i>
+                                        Assign First Cow
+                                    </a>
+                                </div>
+                                <div th:unless="${farmer.cows.empty}" class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Tag</th>
+                                                <th>Name</th>
+                                                <th>Breed</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="cow : ${farmer.cows}">
+                                                <td>
+                                                    <strong th:text="${cow.tagNumber}">C-001</strong>
+                                                </td>
+                                                <td th:text="${cow.name}">Bella</td>
+                                                <td th:text="${cow.breed}">Holstein</td>
+                                                <td>
+                                                    <span th:if="${cow.status == 'MILKING'}" class="badge bg-success">Milking</span>
+                                                    <span th:if="${cow.status == 'ACTIVE'}" class="badge bg-primary">Active</span>
+                                                    <span th:if="${cow.status == 'PREGNANT'}" class="badge bg-warning">Pregnant</span>
+                                                    <span th:if="${cow.status == 'SICK'}" class="badge bg-danger">Sick</span>
+                                                </td>
+                                                <td>
+                                                    <a th:href="@{/cows/view/{id}(id=${cow.id})}" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Summary -->
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Performance Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 200px;">
+                                    <canvas id="productionChart"></canvas>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="row text-center small">
+                                        <div class="col-4">
+                                            <div class="text-success fw-bold" th:text="${farmerStats?.avgMilkPerCow ?: 0} + ' L'">23.8 L</div>
+                                            <div class="text-muted">Avg per Cow</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="text-primary fw-bold" th:text="${farmerStats?.successRate ?: 0} + '%'">95%</div>
+                                            <div class="text-muted">Success Rate</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="text-info fw-bold" th:text="${farmerStats?.healthScore ?: 0} + '/10'">8.5/10</div>
+                                            <div class="text-muted">Health Score</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="card dashboard-card mt-4">
+                            <div class="card-header">
+                                <i class="fas fa-bolt me-2"></i>
+                                Quick Actions
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <a th:href="@{/milk/production?farmerId={id}(id=${farmer.id})}" 
+                                           class="btn btn-outline-primary w-100">
+                                            <i class="fas fa-wine-bottle me-1"></i>
+                                            Record Milk
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a th:href="@{/health/add?farmerId={id}(id=${farmer.id})}" 
+                                           class="btn btn-outline-warning w-100">
+                                            <i class="fas fa-heartbeat me-1"></i>
+                                            Health Record
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a th:href="@{/financial/add?farmerId={id}(id=${farmer.id})}" 
+                                           class="btn btn-outline-success w-100">
+                                            <i class="fas fa-dollar-sign me-1"></i>
+                                            Add Payment
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-info w-100" onclick="contactFarmer()">
+                                            <i class="fas fa-phone me-1"></i>
+                                            Contact
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card dashboard-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Activity
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6>New Cow Added</h6>
+                                    <p class="mb-1">Buttercup (C-025) was assigned to this farmer</p>
+                                    <small class="text-muted">2 hours ago</small>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary"></div>
+                                <div class="timeline-content">
+                                    <h6>Milk Production Recorded</h6>
+                                    <p class="mb-1">285 liters of milk collected today</p>
+                                    <small class="text-muted">5 hours ago</small>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6>Health Check Completed</h6>
+                                    <p class="mb-1">Routine health check for all cows</p>
+                                    <small class="text-muted">1 day ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize production chart
+            if (typeof Chart !== 'undefined') {
+                const ctx = document.getElementById('productionChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Daily Production (L)',
+                            data: [270, 285, 280, 290, 285, 275, 285],
+                            borderColor: '#2c5aa0',
+                            backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 250
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        function contactFarmer() {
+            const phone = document.querySelector('[th\\:text="${farmer.phone}"]').textContent;
+            const name = document.querySelector('h1.h2').textContent;
+            
+            if (phone && phone !== 'Not provided') {
+                if (confirm(`Call ${name} at ${phone}?`)) {
+                    window.location.href = `tel:${phone}`;
+                }
+            } else {
+                alert('Phone number not available for this farmer.');
+            }
+        }
+
+        // Add text-preline CSS for address formatting
+        const style = document.createElement('style');
+        style.textContent = `
+            .text-preline {
+                white-space: pre-line;
+            }
+            .timeline {
+                position: relative;
+                padding-left: 2rem;
+            }
+            .timeline-item {
+                position: relative;
+                margin-bottom: 1.5rem;
+            }
+            .timeline-marker {
+                position: absolute;
+                left: -2rem;
+                top: 0.25rem;
+                width: 1rem;
+                height: 1rem;
+                border-radius: 50%;
+                background: #6c757d;
+            }
+            .timeline-marker.bg-success { background: #28a745; }
+            .timeline-marker.bg-primary { background: #2c5aa0; }
+            .timeline-marker.bg-warning { background: #ffc107; }
+            .timeline-content h6 {
+                margin-bottom: 0.25rem;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!-- Sidebar -->
+<div class="sidebar col-md-3 col-lg-2 p-0">
+    <div class="p-4">
+        <h5 class="text-white mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            Navigation
+        </h5>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/dashboard}" th:classappend="${#httpServletRequest.requestURI == '/dashboard' ? 'active' : ''}">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/farmers}" th:classappend="${#httpServletRequest.requestURI.contains('/farmers') ? 'active' : ''}">
+                    <i class="fas fa-users"></i>
+                    Farmers
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/cows}" th:classappend="${#httpServletRequest.requestURI.contains('/cows') ? 'active' : ''}">
+                    <i class="fas fa-cow"></i>
+                    Cows
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/milk/production}" th:classappend="${#httpServletRequest.requestURI.contains('/milk') ? 'active' : ''}">
+                    <i class="fas fa-wine-bottle"></i>
+                    Milk Production
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/health/records}" th:classappend="${#httpServletRequest.requestURI.contains('/health') ? 'active' : ''}">
+                    <i class="fas fa-heartbeat"></i>
+                    Health Records
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/breeding/records}" th:classappend="${#httpServletRequest.requestURI.contains('/breeding') ? 'active' : ''}">
+                    <i class="fas fa-baby"></i>
+                    Breeding
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/feed/inventory}" th:classappend="${#httpServletRequest.requestURI.contains('/feed') ? 'active' : ''}">
+                    <i class="fas fa-seedling"></i>
+                    Feed Inventory
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/financial/records}" th:classappend="${#httpServletRequest.requestURI.contains('/financial') ? 'active' : ''}">
+                    <i class="fas fa-chart-line"></i>
+                    Financial
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/reports}" th:classappend="${#httpServletRequest.requestURI.contains('/reports') ? 'active' : ''}">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

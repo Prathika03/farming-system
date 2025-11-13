@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Milk Production Reports - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Milk Production Reports
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary" onclick="generatePDFReport()">
+                            <i class="fas fa-file-pdf me-1"></i>
+                            Generate PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Controls -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-filter me-2"></i>
+                        Report Parameters
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="reportPeriod" class="form-label">Report Period</label>
+                                <select class="form-select" id="reportPeriod" onchange="updateReport()">
+                                    <option value="DAILY">Daily</option>
+                                    <option value="WEEKLY">Weekly</option>
+                                    <option value="MONTHLY" selected>Monthly</option>
+                                    <option value="QUARTERLY">Quarterly</option>
+                                    <option value="YEARLY">Yearly</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="startDate" value="2024-10-01" onchange="updateReport()">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="endDate" value="2024-10-31" onchange="updateReport()">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-success w-100" onclick="updateReport()">
+                                    <i class="fas fa-sync me-1"></i>
+                                    Update Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Executive Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Executive Summary - October 2024
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="text-primary fw-bold fs-3">36,500 L</div>
+                                        <div class="text-muted">Total Production</div>
+                                        <div class="small text-success">+5.2% vs previous month</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-success fw-bold fs-3">$18,250</div>
+                                        <div class="text-muted">Total Revenue</div>
+                                        <div class="small text-success">+4.8% vs previous month</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-info fw-bold fs-3">24.8 L</div>
+                                        <div class="text-muted">Avg per Cow/Day</div>
+                                        <div class="small text-success">+1.2% vs previous month</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-warning fw-bold fs-3">185</div>
+                                        <div class="text-muted">Milking Cows</div>
+                                        <div class="small text-success">+3 cows vs previous month</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Production Trend
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 400px;">
+                                    <canvas id="productionTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Production by Session
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 400px;">
+                                    <canvas id="sessionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Tables -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-trophy me-2"></i>
+                                Top 10 Performing Cows
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Rank</th>
+                                                <th>Cow</th>
+                                                <th>Total (L)</th>
+                                                <th>Avg Daily (L)</th>
+                                                <th>Trend</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Bella (C-001)</td>
+                                                <td>790 L</td>
+                                                <td>25.5 L</td>
+                                                <td><i class="fas fa-arrow-up text-success"></i> +2.1%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Molly (C-012)</td>
+                                                <td>775 L</td>
+                                                <td>25.0 L</td>
+                                                <td><i class="fas fa-arrow-up text-success"></i> +1.8%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>Daisy (C-005)</td>
+                                                <td>744 L</td>
+                                                <td>24.0 L</td>
+                                                <td><i class="fas fa-minus text-warning"></i> 0.0%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-calendar me-2"></i>
+                                Daily Production Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Week</th>
+                                                <th>Total (L)</th>
+                                                <th>Avg/Day (L)</th>
+                                                <th>Revenue</th>
+                                                <th>% Change</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Week 1</td>
+                                                <td>8,450 L</td>
+                                                <td>1,208 L</td>
+                                                <td>$4,225</td>
+                                                <td><span class="text-success">+3.2%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Week 2</td>
+                                                <td>8,750 L</td>
+                                                <td>1,250 L</td>
+                                                <td>$4,375</td>
+                                                <td><span class="text-success">+5.8%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Week 3</td>
+                                                <td>9,200 L</td>
+                                                <td>1,314 L</td>
+                                                <td>$4,600</td>
+                                                <td><span class="text-success">+7.1%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Week 4</td>
+                                                <td>9,100 L</td>
+                                                <td>1,300 L</td>
+                                                <td>$4,550</td>
+                                                <td><span class="text-success">+6.5%</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Analysis -->
+                <div class="card dashboard-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-flask me-2"></i>
+                        Milk Quality Analysis
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <div class="text-success fw-bold fs-2">98.2%</div>
+                                    <div class="text-muted">Quality Pass Rate</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <div class="text-info fw-bold fs-2">3.8%</div>
+                                    <div class="text-muted">Avg Fat Content</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <div class="text-primary fw-bold fs-2">3.2%</div>
+                                    <div class="text-muted">Avg Protein Content</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMilkReportCharts();
+        });
+
+        function loadMilkReportCharts() {
+            // Production Trend Chart
+            const trendCtx = document.getElementById('productionTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Milk Production (L)',
+                        data: [8450, 8750, 9200, 9100],
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Session Chart
+            const sessionCtx = document.getElementById('sessionChart').getContext('2d');
+            new Chart(sessionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Morning', 'Evening'],
+                    datasets: [{
+                        data: [18500, 18000],
+                        backgroundColor: ['#FF9800', '#4CAF50']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function updateReport() {
+            alert('Updating report with new parameters...');
+            // This would reload the report with new filters
+        }
+
+        function generatePDFReport() {
+            alert('Generating PDF report...');
+            // This would generate and download a PDF report
+        }
+    </script>
+</body>
+</html>

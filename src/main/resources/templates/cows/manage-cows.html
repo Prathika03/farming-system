@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Cows - Dairy Farming System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cow-icon { color: #8B4513; }
+        .status-badge { font-size: 0.8rem; }
+        .action-btn { margin: 2px; }
+        .table-hover tbody tr:hover { background-color: rgba(0, 123, 255, 0.1); }
+        .card-shadow { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .stats-card { transition: transform 0.2s; }
+        .stats-card:hover { transform: translateY(-2px); }
+        .navbar-brand { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-cow me-2"></i>Dairy Farming System
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link text-white" href="/dashboard">
+                    <i class="fas fa-home me-1"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-success mb-1">
+                    <i class="fas fa-cow cow-icon me-2"></i>Manage Cows
+                </h2>
+                <p class="text-muted mb-0">Manage your cattle inventory and monitor cow health</p>
+            </div>
+            <div>
+                <a th:href="@{/cows/add}" class="btn btn-success">
+                    <i class="fas fa-plus-circle me-1"></i>Add New Cow
+                </a>
+                <a href="/dashboard" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card bg-primary text-white card-shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Total Cows</h6>
+                                <h3 th:text="${cows != null ? cows.size() : 0}" class="mb-0">3</h3>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-cows fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-success text-white card-shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Active</h6>
+                                <h3 th:text="${cows != null ? #lists.size(#lists.select(cows, '${cow.status == \"Active\"}')) : 0}" class="mb-0">2</h3>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-heart fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-warning text-white card-shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Breeding</h6>
+                                <h3 th:text="${cows != null ? #lists.size(#lists.select(cows, '${cow.status == \"Breeding\"}')) : 0}" class="mb-0">1</h3>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-baby fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-info text-white card-shadow">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Avg Age</h6>
+                                <h3 th:text="${cows != null ? T(java.lang.Math).round(#aggregates.avg(cows.![age])) : 0} + ' yrs'" class="mb-0">4 yrs</h3>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-calendar-alt fa-2x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Main Content Card -->
+        <div class="card card-shadow border-0">
+            <div class="card-header bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-dark">
+                        <i class="fas fa-list me-2 text-primary"></i>Cow Inventory
+                    </h5>
+                    <div class="d-flex">
+                        <input type="text" class="form-control form-control-sm me-2" placeholder="Search cows..." id="searchInput">
+                        <button class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-filter me-1"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="cowsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">
+                                    <i class="fas fa-hashtag me-1 text-muted"></i>ID
+                                </th>
+                                <th>
+                                    <i class="fas fa-tag me-1 text-muted"></i>Name
+                                </th>
+                                <th>
+                                    <i class="fas fa-dna me-1 text-muted"></i>Breed
+                                </th>
+                                <th>
+                                    <i class="fas fa-calendar me-1 text-muted"></i>Age
+                                </th>
+                                <th>
+                                    <i class="fas fa-heartbeat me-1 text-muted"></i>Status
+                                </th>
+                                <th>
+                                    <i class="fas fa-calendar-plus me-1 text-muted"></i>Date Added
+                                </th>
+                                <th class="text-center pe-4">
+                                    <i class="fas fa-cogs me-1 text-muted"></i>Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cow : ${cows}" class="align-middle">
+                                <td class="ps-4 fw-bold text-primary" th:text="${cow.earTagNumber ?: cow.id}">C001</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-cow text-secondary me-2"></i>
+                                        <span th:text="${cow.name}" class="fw-medium">Bella</span>
+                                    </div>
+                                </td>
+                                <td th:text="${cow.breed}">Holstein</td>
+                                <td>
+                                    <span th:text="${cow.age} + ' years'" class="text-muted">4 years</span>
+                                </td>
+                                <td>
+                                    <span th:if="${cow.status == 'Active'}" 
+                                          class="badge bg-success status-badge">
+                                        <i class="fas fa-check me-1"></i>Active
+                                    </span>
+                                    <span th:if="${cow.status == 'Breeding'}" 
+                                          class="badge bg-warning status-badge">
+                                        <i class="fas fa-baby me-1"></i>Breeding
+                                    </span>
+                                    <span th:if="${cow.status == 'Sick'}" 
+                                          class="badge bg-danger status-badge">
+                                        <i class="fas fa-plus-circle me-1"></i>Sick
+                                    </span>
+                                    <span th:if="${cow.status == 'Dry'}" 
+                                          class="badge bg-secondary status-badge">
+                                        <i class="fas fa-tint me-1"></i>Dry
+                                    </span>
+                                </td>
+                                <td th:text="${cow.dateAdded}" class="text-muted">2020-03-15</td>
+                                <td class="text-center pe-4">
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/cows/view/{id}(id=${cow.id})}" 
+                                           class="btn btn-sm btn-outline-info action-btn" 
+                                           title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a th:href="@{/cows/edit/{id}(id=${cow.id})}" 
+                                           class="btn btn-sm btn-outline-primary action-btn" 
+                                           title="Edit Cow">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/cows/delete/{id}(id=${cow.id})}" 
+                                           class="btn btn-sm btn-outline-danger action-btn" 
+                                           title="Delete Cow"
+                                           onclick="return confirm('Are you sure you want to delete ' + '${cow.name}' + '?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${cows == null || cows.empty}">
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="fas fa-cow fa-2x mb-3 d-block"></i>
+                                    <h5>No cows found</h5>
+                                    <p class="mb-0">Get started by adding your first cow to the inventory.</p>
+                                    <a th:href="@{/cows/add}" class="btn btn-success mt-2">
+                                        <i class="fas fa-plus-circle me-1"></i>Add First Cow
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Showing <span th:text="${cows != null ? cows.size() : 0}">3</span> cows
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-print me-1"></i>Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card card-shadow border-0">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="mb-0">
+                            <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-auto">
+                                <a th:href="@{/cows/milk-production}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-tint me-1"></i>Milk Production
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a th:href="@{/cows/health-records}" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-heartbeat me-1"></i>Health Records
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a th:href="@{/cows/breeding}" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-baby me-1"></i>Breeding Info
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <a th:href="@{/cows/add}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Add New Cow
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simple search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchText = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#cowsTable tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchText) ? '' : 'none';
+            });
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

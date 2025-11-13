@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title th:text="(${financialRecord?.id} ? 'Edit' : 'Add') + ' Financial Record - Dairy Farming System'">Add Financial Record - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        <span th:text="${financialRecord?.id} ? 'Edit Transaction' : 'Add Transaction'">Add Transaction</span>
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/financial/records}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Back to Records
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-edit me-2"></i>
+                        Transaction Information
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${financialRecord?.id} ? @{/financial/update/{id}(id=${financialRecord.id}) : @{/financial/save}" 
+                              th:object="${financialRecord}" method="post" id="financialForm">
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="transactionType" class="form-label">Transaction Type <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="transactionType" th:field="*{transactionType}" required>
+                                        <option value="">Select Type</option>
+                                        <option value="INCOME">Income</option>
+                                        <option value="EXPENSE">Expense</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="category" th:field="*{category}" required>
+                                        <option value="">Select Category</option>
+                                        <optgroup label="Income">
+                                            <option value="MILK_SALES">Milk Sales</option>
+                                            <option value="CALF_SALES">Calf Sales</option>
+                                            <option value="MANURE_SALES">Manure Sales</option>
+                                            <option value="OTHER_INCOME">Other Income</option>
+                                        </optgroup>
+                                        <optgroup label="Expenses">
+                                            <option value="FEED">Feed</option>
+                                            <option value="HEALTH">Health & Veterinary</option>
+                                            <option value="LABOR">Labor</option>
+                                            <option value="EQUIPMENT">Equipment</option>
+                                            <option value="UTILITIES">Utilities</option>
+                                            <option value="MAINTENANCE">Maintenance</option>
+                                            <option value="OTHER_EXPENSE">Other Expense</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="amount" class="form-label">Amount ($) <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="amount" th:field="*{amount}" 
+                                           step="0.01" min="0" required placeholder="0.00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="transactionDate" class="form-label">Transaction Date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="transactionDate" th:field="*{transactionDate}" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="farmer" class="form-label">Farmer (if applicable)</label>
+                                    <select class="form-select" id="farmer" th:field="*{farmer}">
+                                        <option value="">Select Farmer</option>
+                                        <option th:each="farmer : ${farmers}" 
+                                                th:value="${farmer.id}"
+                                                th:text="${farmer.name}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cow" class="form-label">Cow (if applicable)</label>
+                                    <select class="form-select" id="cow" th:field="*{cow}">
+                                        <option value="">Select Cow</option>
+                                        <option th:each="cow : ${cows}" 
+                                                th:value="${cow.id}"
+                                                th:text="${cow.name} + ' (' + ${cow.tagNumber} + ')'">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="3" 
+                                          placeholder="Enter transaction description..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="reference" class="form-label">Reference Number</label>
+                                <input type="text" class="form-control" id="reference" th:field="*{reference}" 
+                                       placeholder="Invoice number, receipt number, etc.">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="paymentMethod" class="form-label">Payment Method</label>
+                                <select class="form-select" id="paymentMethod" th:field="*{paymentMethod}">
+                                    <option value="CASH">Cash</option>
+                                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                                    <option value="CHECK">Check</option>
+                                    <option value="CREDIT_CARD">Credit Card</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a th:href="@{/financial/records}" class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    <span th:text="${financialRecord?.id} ? 'Update Transaction' : 'Save Transaction'">Save Transaction</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('transactionDate').value = today;
+        });
+    </script>
+</body>
+</html>

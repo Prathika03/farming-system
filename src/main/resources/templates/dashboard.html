@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Dairy Farming System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-brand {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            display: block;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 30px;
+        }
+        
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid white;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .module-section {
+            display: none;
+        }
+        
+        .module-section.active {
+            display: block;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            margin-bottom: 20px;
+        }
+        
+        .data-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quick-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-stat {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            margin-bottom: 10px;
+        }
+        
+        .quick-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .quick-stat-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1100;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .main-content {
+                margin-left: 200px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .welcome-banner {
+                padding: 20px;
+            }
+            
+            .stat-card {
+                margin-bottom: 15px;
+            }
+            
+            .action-buttons .btn-group {
+                margin-bottom: 10px;
+            }
+            
+            .action-buttons .input-group {
+                width: 100% !important;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .chart-container {
+                padding: 15px;
+            }
+            
+            .quick-stats {
+                flex-direction: column;
+            }
+            
+            .quick-stat {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-cow fa-2x mb-2"></i>
+            <h4>Dairy Farming</h4>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="#" class="active" data-module="dashboard">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="#" data-module="cattle">
+                <i class="fas fa-cow"></i> Cattle Management
+                <span class="notification-badge">3</span>
+            </a>
+            <a href="#" data-module="milk">
+                <i class="fas fa-weight"></i> Milk Production
+            </a>
+            <a href="#" data-module="health">
+                <i class="fas fa-pills"></i> Health & Nutrition
+                <span class="notification-badge">5</span>
+            </a>
+            <a href="#" data-module="reports">
+                <i class="fas fa-chart-line"></i> Reports & Analytics
+            </a>
+            <a href="#" data-module="farmers">
+                <i class="fas fa-users"></i> Farmers
+            </a>
+            <a href="#" data-module="settings">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Dashboard</h2>
+            <div>
+                <span class="me-3">
+                    <i class="fas fa-user"></i> 
+                    <span sec:authentication="name">User</span>
+                </span>
+                <a th:href="@{/logout}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Dashboard Module -->
+        <div id="dashboard" class="module-section active">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h3><i class="fas fa-hand-wave"></i> Welcome back!</h3>
+                <p class="mb-0">Manage your dairy farm efficiently with our comprehensive system.</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Total Cattle</h5>
+                                <h3 id="total-cattle">127</h3>
+                            </div>
+                            <i class="fas fa-cow"></i>
+                        </div>
+                        <small class="text-muted">+5 this month</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Milk Production</h5>
+                                <h3 id="today-production">1,250L</h3>
+                            </div>
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <small class="text-muted">Today's production</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Active Farmers</h5>
+                                <h3 id="active-farmers">24</h3>
+                            </div>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <small class="text-muted">Registered farmers</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Revenue</h5>
+                                <h3 id="monthly-revenue">$12,580</h3>
+                            </div>
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <small class="text-muted">This month</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row mb-4">
+                <div class="col-lg-8 col-md-7">
+                    <div class="chart-container">
+                        <h5>Milk Production Trend</h5>
+                        <canvas id="productionChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-5">
+                    <div class="chart-container">
+                        <h5>Cattle Health Status</h5>
+                        <canvas id="healthChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row">
+                <div class="col-lg-8 col-md-7">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-line"></i> Recent Activity
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <div class="list-group-item">
+                                    <i class="fas fa-plus text-success"></i>
+                                    New cattle added - "Daisy" (ID: C-0128)
+                                    <small class="text-muted float-end">2 hours ago</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <i class="fas fa-syringe text-info"></i>
+                                    Health check completed for 15 cattle
+                                    <small class="text-muted float-end">5 hours ago</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <i class="fas fa-weight text-primary"></i>
+                                    Milk production recorded - 1,250L
+                                    <small class="text-muted float-end">Yesterday</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-5">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bell"></i> Notifications
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <small><i class="fas fa-exclamation-triangle"></i> 3 cattle due for vaccination</small>
+                            </div>
+                            <div class="alert alert-info">
+                                <small><i class="fas fa-info-circle"></i> Monthly report ready for review</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cattle Management Module -->
+        <div id="cattle" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-cow"></i> Cattle Management</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCattleModal">
+                    <i class="fas fa-plus"></i> Add New Cattle
+                </button>
+            </div>
+
+            <div class="action-buttons">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary active" data-filter="all">All</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="active">Active</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="pregnant">Pregnant</button>
+                    <button type="button" class="btn btn-outline-primary" data-filter="sick">Sick</button>
+                </div>
+                <div class="input-group ms-3" style="width: 300px;">
+                    <input type="text" class="form-control" placeholder="Search cattle...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Breed</th>
+                                <th>Age</th>
+                                <th>Status</th>
+                                <th>Last Milk Yield</th>
+                                <th>Health Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-status="active">
+                                <td>C-0128</td>
+                                <td>Daisy</td>
+                                <td>Holstein</td>
+                                <td>3 years</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>28.5L</td>
+                                <td><span class="badge bg-success">Healthy</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-cattle"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-cattle"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr data-status="pregnant">
+                                <td>C-0127</td>
+                                <td>Bella</td>
+                                <td>Jersey</td>
+                                <td>4 years</td>
+                                <td><span class="badge bg-warning">Pregnant</span></td>
+                                <td>22.3L</td>
+                                <td><span class="badge bg-success">Healthy</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-cattle"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-cattle"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr data-status="sick">
+                                <td>C-0126</td>
+                                <td>Molly</td>
+                                <td>Holstein</td>
+                                <td>5 years</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>25.7L</td>
+                                <td><span class="badge bg-danger">Sick</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-cattle"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-cattle"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="quick-stats mt-4">
+                <div class="quick-stat">
+                    <div class="quick-stat-value">127</div>
+                    <div class="quick-stat-label">Total Cattle</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">98</div>
+                    <div class="quick-stat-label">Active</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">15</div>
+                    <div class="quick-stat-label">Pregnant</div>
+                </div>
+                <div class="quick-stat">
+                    <div class="quick-stat-value">7</div>
+                    <div class="quick-stat-label">Sick</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Milk Production Module -->
+        <div id="milk" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-weight"></i> Milk Production</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMilkRecordModal">
+                    <i class="fas fa-plus"></i> Add Milk Record
+                </button>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-lg-8 col-md-7">
+                    <div class="chart-container">
+                        <h5>Daily Milk Production</h5>
+                        <canvas id="dailyMilkChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-5">
+                    <div class="stat-card">
+                        <h5>Production Summary</h5>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Today's Production:</span>
+                                <strong>1,250L</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Weekly Average:</span>
+                                <strong>1,180L</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Monthly Total:</span>
+                                <strong>34,250L</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Best Producer:</span>
+                                <strong>Daisy (28.5L)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Cattle ID</th>
+                                <th>Cattle Name</th>
+                                <th>Quantity (L)</th>
+                                <th>Fat %</th>
+                                <th>Quality</th>
+                                <th>Temperature</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="milk-records-body">
+                            <!-- Milk records will be dynamically populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health & Nutrition Module -->
+        <div id="health" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-pills"></i> Health & Nutrition</h2>
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addHealthRecordModal">
+                        <i class="fas fa-plus"></i> Add Health Record
+                    </button>
+                    <button class="btn btn-success ms-2" data-bs-toggle="modal" data-bs-target="#scheduleVaccinationModal">
+                        <i class="fas fa-syringe"></i> Schedule Vaccination
+                    </button>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-lg-6 col-md-6">
+                    <div class="chart-container">
+                        <h5>Health Status Overview</h5>
+                        <canvas id="healthOverviewChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="chart-container">
+                        <h5>Vaccination Schedule</h5>
+                        <canvas id="vaccinationChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Cattle ID</th>
+                                <th>Cattle Name</th>
+                                <th>Last Checkup</th>
+                                <th>Health Status</th>
+                                <th>Vaccination Due</th>
+                                <th>Medication</th>
+                                <th>Veterinarian</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="health-records-body">
+                            <!-- Health records will be dynamically populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports & Analytics Module -->
+        <div id="reports" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-chart-line"></i> Reports & Analytics</h2>
+                <div>
+                    <button class="btn btn-primary" id="exportReportBtn">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <button class="btn btn-success ms-2" id="printReportBtn">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-lg-6 col-md-6">
+                    <div class="chart-container">
+                        <h5>Monthly Production Trend</h5>
+                        <canvas id="monthlyProductionChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="chart-container">
+                        <h5>Revenue vs Costs</h5>
+                        <canvas id="revenueCostChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container">
+                        <h5>Cattle by Breed</h5>
+                        <canvas id="breedDistributionChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container">
+                        <h5>Milk Quality Analysis</h5>
+                        <canvas id="milkQualityChart" height="250"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="chart-container">
+                        <h5>Farmer Performance</h5>
+                        <canvas id="farmerPerformanceChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Key Performance Indicators</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-primary">4.2%</div>
+                                    <div class="quick-stat-label">Avg. Fat Content</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-success">92%</div>
+                                    <div class="quick-stat-label">Healthy Cattle</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-info">15.2L</div>
+                                    <div class="quick-stat-label">Avg. Daily Yield</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Financial Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-success">$12,580</div>
+                                    <div class="quick-stat-label">Monthly Revenue</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-danger">$8,240</div>
+                                    <div class="quick-stat-label">Monthly Costs</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="quick-stat-value text-primary">$4,340</div>
+                                    <div class="quick-stat-label">Monthly Profit</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Farmers Module -->
+        <div id="farmers" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users"></i> Farmers Management</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFarmerModal">
+                    <i class="fas fa-plus"></i> Add New Farmer
+                </button>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Total Farmers</h5>
+                                <h3>24</h3>
+                            </div>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <small class="text-muted">Active farmers</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Total Cattle</h5>
+                                <h3>127</h3>
+                            </div>
+                            <i class="fas fa-cow"></i>
+                        </div>
+                        <small class="text-muted">Under management</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Avg. Production</h5>
+                                <h3>52.1L</h3>
+                            </div>
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <small class="text-muted">Per farmer daily</small>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5>Total Revenue</h5>
+                                <h3>$12,580</h3>
+                            </div>
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <small class="text-muted">This month</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Farmer ID</th>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Location</th>
+                                <th>Cattle Count</th>
+                                <th>Avg. Production</th>
+                                <th>Join Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>F-1001</td>
+                                <td>John Smith</td>
+                                <td>john@example.com</td>
+                                <td>North Farm</td>
+                                <td>15</td>
+                                <td>780L</td>
+                                <td>2022-03-15</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-farmer"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-farmer"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>F-1002</td>
+                                <td>Maria Garcia</td>
+                                <td>maria@example.com</td>
+                                <td>South Farm</td>
+                                <td>12</td>
+                                <td>650L</td>
+                                <td>2022-05-20</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-farmer"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-farmer"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>F-1003</td>
+                                <td>Robert Johnson</td>
+                                <td>robert@example.com</td>
+                                <td>East Farm</td>
+                                <td>18</td>
+                                <td>920L</td>
+                                <td>2021-11-10</td>
+                                <td><span class="badge bg-warning">Inactive</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary edit-farmer"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger delete-farmer"><i class="fas fa-trash"></i></button>
+                                    <button class="btn btn-sm btn-outline-info"><i class="fas fa-chart-line"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Module -->
+        <div id="settings" class="module-section">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-cog"></i> System Settings</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">General Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="generalSettingsForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Farm Name</label>
+                                    <input type="text" class="form-control" value="Green Valley Dairy Farm" id="farmName">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Currency</label>
+                                    <select class="form-select" id="currency">
+                                        <option>USD ($)</option>
+                                        <option>EUR (€)</option>
+                                        <option>GBP (£)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Measurement Unit</label>
+                                    <select class="form-select" id="measurementUnit">
+                                        <option>Liters (L)</option>
+                                        <option>Gallons (gal)</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="saveGeneralSettings">Save Changes</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Notification Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="notificationSettingsForm">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                    <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="smsNotifications" checked>
+                                    <label class="form-check-label" for="smsNotifications">SMS Notifications</label>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="pushNotifications">
+                                    <label class="form-check-label" for="pushNotifications">Push Notifications</label>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Notification Frequency</label>
+                                    <select class="form-select" id="notificationFrequency">
+                                        <option>Immediately</option>
+                                        <option>Daily Summary</option>
+                                        <option>Weekly Summary</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="saveNotificationSettings">Save Preferences</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">User Management</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Role</th>
+                                            <th>Last Login</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>admin</td>
+                                            <td>Administrator</td>
+                                            <td>2023-11-12 09:45</td>
+                                            <td><span class="badge bg-success">Active</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>manager</td>
+                                            <td>Farm Manager</td>
+                                            <td>2023-11-11 14:20</td>
+                                            <td><span class="badge bg-success">Active</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Cattle Modal -->
+    <div class="modal fade" id="addCattleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Cattle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCattleForm">
+                        <div class="mb-3">
+                            <label class="form-label">Cattle Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Breed</label>
+                            <select class="form-select" required>
+                                <option value="">Select Breed</option>
+                                <option>Holstein</option>
+                                <option>Jersey</option>
+                                <option>Guernsey</option>
+                                <option>Ayrshire</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" required>
+                                <option value="">Select Status</option>
+                                <option>Active</option>
+                                <option>Pregnant</option>
+                                <option>Sick</option>
+                                <option>Inactive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveCattle">Save Cattle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Milk Record Modal -->
+    <div class="modal fade" id="addMilkRecordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Milk Production Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addMilkRecordForm">
+                        <div class="mb-3">
+                            <label class="form-label">Cattle</label>
+                            <select class="form-select" required>
+                                <option value="">Select Cattle</option>
+                                <option>Daisy (C-0128)</option>
+                                <option>Bella (C-0127)</option>
+                                <option>Molly (C-0126)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantity (Liters)</label>
+                            <input type="number" step="0.1" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fat Percentage</label>
+                            <input type="number" step="0.1" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Temperature (°C)</label>
+                            <input type="number" step="0.1" class="form-control">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveMilkRecord">Save Record</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Health Record Modal -->
+    <div class="modal fade" id="addHealthRecordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Health Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addHealthRecordForm">
+                        <div class="mb-3">
+                            <label class="form-label">Cattle</label>
+                            <select class="form-select" required>
+                                <option value="">Select Cattle</option>
+                                <option>Daisy (C-0128)</option>
+                                <option>Bella (C-0127)</option>
+                                <option>Molly (C-0126)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Checkup Date</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Health Status</label>
+                            <select class="form-select" required>
+                                <option value="">Select Status</option>
+                                <option>Healthy</option>
+                                <option>Sick</option>
+                                <option>Under Treatment</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Medication</label>
+                            <input type="text" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Veterinarian</label>
+                            <input type="text" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Next Vaccination Date</label>
+                            <input type="date" class="form-control">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveHealthRecord">Save Record</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Vaccination Modal -->
+    <div class="modal fade" id="scheduleVaccinationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Schedule Vaccination</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleVaccinationForm">
+                        <div class="mb-3">
+                            <label class="form-label">Cattle</label>
+                            <select class="form-select" required>
+                                <option value="">Select Cattle</option>
+                                <option>Daisy (C-0128)</option>
+                                <option>Bella (C-0127)</option>
+                                <option>Molly (C-0126)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Vaccination Type</label>
+                            <select class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option>Brucellosis</option>
+                                <option>Foot and Mouth</option>
+                                <option>Blackleg</option>
+                                <option>IBR</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Vaccination Date</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Next Due Date</label>
+                            <input type="date" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Veterinarian</label>
+                            <input type="text" class="form-control">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveVaccination">Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Farmer Modal -->
+    <div class="modal fade" id="addFarmerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Farmer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addFarmerForm">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Join Date</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" required>
+                                <option value="">Select Status</option>
+                                <option>Active</option>
+                                <option>Inactive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveFarmer">Save Farmer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Store milk records in memory (in real app, this would be a database)
+        let milkRecords = [
+            {
+                date: '2023-11-12',
+                cattleId: 'C-0128',
+                cattleName: 'Daisy',
+                quantity: 28.5,
+                fatPercentage: 3.8,
+                quality: 'Excellent',
+                temperature: 4.2
+            },
+            {
+                date: '2023-11-12',
+                cattleId: 'C-0127',
+                cattleName: 'Bella',
+                quantity: 22.3,
+                fatPercentage: 4.2,
+                quality: 'Excellent',
+                temperature: 4.5
+            },
+            {
+                date: '2023-11-12',
+                cattleId: 'C-0126',
+                cattleName: 'Molly',
+                quantity: 25.7,
+                fatPercentage: 3.5,
+                quality: 'Good',
+                temperature: 5.1
+            }
+        ];
+
+        // Store health records in memory
+        let healthRecords = [
+            {
+                cattleId: 'C-0126',
+                cattleName: 'Molly',
+                lastCheckup: '2023-11-10',
+                healthStatus: 'Sick',
+                vaccinationDue: '2023-12-15',
+                medication: 'Antibiotics',
+                veterinarian: 'Dr. Smith'
+            },
+            {
+                cattleId: 'C-0128',
+                cattleName: 'Daisy',
+                lastCheckup: '2023-11-05',
+                healthStatus: 'Healthy',
+                vaccinationDue: '2023-11-20',
+                medication: 'None',
+                veterinarian: 'Dr. Johnson'
+            },
+            {
+                cattleId: 'C-0127',
+                cattleName: 'Bella',
+                lastCheckup: '2023-11-08',
+                healthStatus: 'Healthy',
+                vaccinationDue: '2023-11-25',
+                medication: 'Prenatal Vitamins',
+                veterinarian: 'Dr. Smith'
+            }
+        ];
+
+        // Function to render milk records table
+        function renderMilkRecords() {
+            const tbody = document.getElementById('milk-records-body');
+            tbody.innerHTML = '';
+            
+            milkRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.cattleId}</td>
+                    <td>${record.cattleName}</td>
+                    <td>${record.quantity}</td>
+                    <td>${record.fatPercentage}%</td>
+                    <td><span class="badge bg-${getQualityBadgeColor(record.quality)}">${record.quality}</span></td>
+                    <td>${record.temperature}°C</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary edit-milk-record"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger delete-milk-record"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Re-attach event listeners
+            attachMilkRecordEventListeners();
+        }
+
+        // Function to render health records table
+        function renderHealthRecords() {
+            const tbody = document.getElementById('health-records-body');
+            tbody.innerHTML = '';
+            
+            healthRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.cattleId}</td>
+                    <td>${record.cattleName}</td>
+                    <td>${record.lastCheckup}</td>
+                    <td><span class="badge bg-${getHealthStatusBadgeColor(record.healthStatus)}">${record.healthStatus}</span></td>
+                    <td>${record.vaccinationDue}</td>
+                    <td>${record.medication}</td>
+                    <td>${record.veterinarian}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary edit-health-record"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-info"><i class="fas fa-file-medical"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Re-attach event listeners
+            attachHealthRecordEventListeners();
+        }
+
+        // Helper function for quality badge colors
+        function getQualityBadgeColor(quality) {
+            switch(quality) {
+                case 'Excellent': return 'success';
+                case 'Good': return 'warning';
+                case 'Average': return 'info';
+                case 'Poor': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        // Helper function for health status badge colors
+        function getHealthStatusBadgeColor(status) {
+            switch(status) {
+                case 'Healthy': return 'success';
+                case 'Sick': return 'danger';
+                case 'Under Treatment': return 'warning';
+                default: return 'secondary';
+            }
+        }
+
+        // Module Navigation
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active link
+                document.querySelectorAll('.sidebar-menu a').forEach(a => {
+                    a.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show selected module
+                const moduleId = this.getAttribute('data-module');
+                document.querySelectorAll('.module-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(moduleId).classList.add('active');
+                
+                // Update page title
+                document.querySelector('h2').textContent = this.textContent.trim();
+                
+                // Close sidebar on mobile after selection
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(event.target) && 
+                !mobileMenuBtn.contains(event.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Cattle Filtering
+        document.querySelectorAll('[data-filter]').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                const rows = document.querySelectorAll('#cattle table tbody tr');
+                
+                rows.forEach(row => {
+                    if (filter === 'all' || row.getAttribute('data-status') === filter) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Function to attach milk record event listeners
+        function attachMilkRecordEventListeners() {
+            // Edit functionality for Milk Production
+            document.querySelectorAll('.edit-milk-record').forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Edit milk record functionality would be implemented here');
+                });
+            });
+
+            // Delete functionality for Milk Production
+            document.querySelectorAll('.delete-milk-record').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to delete this milk record?')) {
+                        const row = this.closest('tr');
+                        const rowIndex = Array.from(row.parentNode.children).indexOf(row);
+                        milkRecords.splice(rowIndex, 1);
+                        renderMilkRecords();
+                        alert('Milk record deleted successfully');
+                    }
+                });
+            });
+        }
+
+        // Function to attach health record event listeners
+        function attachHealthRecordEventListeners() {
+            // Edit functionality for Health & Nutrition
+            document.querySelectorAll('.edit-health-record').forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Edit health record functionality would be implemented here');
+                });
+            });
+        }
+
+        // Edit and Delete functionality for Cattle Management
+        document.querySelectorAll('.edit-cattle').forEach(button => {
+            button.addEventListener('click', function() {
+                alert('Edit cattle functionality would be implemented here');
+            });
+        });
+
+        document.querySelectorAll('.delete-cattle').forEach(button => {
+            button.addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete this cattle record?')) {
+                    const row = this.closest('tr');
+                    row.remove();
+                    alert('Cattle record deleted successfully');
+                }
+            });
+        });
+
+        // Edit and Delete functionality for Farmers
+        document.querySelectorAll('.edit-farmer').forEach(button => {
+            button.addEventListener('click', function() {
+                alert('Edit farmer functionality would be implemented here');
+            });
+        });
+
+        document.querySelectorAll('.delete-farmer').forEach(button => {
+            button.addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete this farmer?')) {
+                    const row = this.closest('tr');
+                    row.remove();
+                    alert('Farmer deleted successfully');
+                }
+            });
+        });
+
+        // Save functionality for Settings
+        document.getElementById('saveGeneralSettings').addEventListener('click', function() {
+            const farmName = document.getElementById('farmName').value;
+            const currency = document.getElementById('currency').value;
+            const measurementUnit = document.getElementById('measurementUnit').value;
+            
+            // In a real application, you would send this data to the server
+            alert(`General settings saved:\nFarm Name: ${farmName}\nCurrency: ${currency}\nMeasurement Unit: ${measurementUnit}`);
+        });
+
+        document.getElementById('saveNotificationSettings').addEventListener('click', function() {
+            const emailNotifications = document.getElementById('emailNotifications').checked;
+            const smsNotifications = document.getElementById('smsNotifications').checked;
+            const pushNotifications = document.getElementById('pushNotifications').checked;
+            const notificationFrequency = document.getElementById('notificationFrequency').value;
+            
+            // In a real application, you would send this data to the server
+            alert(`Notification settings saved:\nEmail: ${emailNotifications}\nSMS: ${smsNotifications}\nPush: ${pushNotifications}\nFrequency: ${notificationFrequency}`);
+        });
+
+        // Save functionality for Milk Record Modal
+        document.getElementById('saveMilkRecord').addEventListener('click', function() {
+            const form = document.getElementById('addMilkRecordForm');
+            const formData = new FormData(form);
+            
+            // Get form values
+            const cattleSelect = form.querySelector('select');
+            const selectedOption = cattleSelect.options[cattleSelect.selectedIndex].text;
+            const [cattleName, cattleId] = selectedOption.split(' (');
+            
+            const newRecord = {
+                date: form.querySelector('input[type="date"]').value,
+                cattleId: cattleId ? cattleId.replace(')', '') : 'C-0000',
+                cattleName: cattleName || 'Unknown',
+                quantity: parseFloat(form.querySelector('input[type="number"][step="0.1"]').value),
+                fatPercentage: parseFloat(form.querySelectorAll('input[type="number"][step="0.1"]')[1].value) || 0,
+                temperature: parseFloat(form.querySelectorAll('input[type="number"][step="0.1"]')[2].value) || 0,
+                quality: 'Good' // Default quality, you can calculate this based on fat percentage
+            };
+            
+            // Determine quality based on fat percentage
+            if (newRecord.fatPercentage >= 4.0) {
+                newRecord.quality = 'Excellent';
+            } else if (newRecord.fatPercentage >= 3.5) {
+                newRecord.quality = 'Good';
+            } else {
+                newRecord.quality = 'Average';
+            }
+            
+            // Add to records array
+            milkRecords.push(newRecord);
+            
+            // Update the table
+            renderMilkRecords();
+            
+            // Show success message and close modal
+            alert('Milk record added successfully!');
+            document.getElementById('addMilkRecordModal').querySelector('.btn-close').click();
+            
+            // Reset form
+            form.reset();
+        });
+
+        // Save functionality for Health Record Modal
+        document.getElementById('saveHealthRecord').addEventListener('click', function() {
+            const form = document.getElementById('addHealthRecordForm');
+            
+            // Get form values
+            const cattleSelect = form.querySelector('select');
+            const selectedOption = cattleSelect.options[cattleSelect.selectedIndex].text;
+            const [cattleName, cattleId] = selectedOption.split(' (');
+            
+            const newRecord = {
+                cattleId: cattleId ? cattleId.replace(')', '') : 'C-0000',
+                cattleName: cattleName || 'Unknown',
+                lastCheckup: form.querySelector('input[type="date"]').value,
+                healthStatus: form.querySelectorAll('select')[1].value,
+                medication: form.querySelectorAll('input[type="text"]')[0].value || 'None',
+                veterinarian: form.querySelectorAll('input[type="text"]')[1].value || 'Not specified',
+                vaccinationDue: form.querySelectorAll('input[type="date"]')[1].value || 'Not scheduled'
+            };
+            
+            // Add to records array
+            healthRecords.push(newRecord);
+            
+            // Update the table
+            renderHealthRecords();
+            
+            // Show success message and close modal
+            alert('Health record added successfully!');
+            document.getElementById('addHealthRecordModal').querySelector('.btn-close').click();
+            
+            // Reset form
+            form.reset();
+        });
+
+        // Save functionality for other Modals
+        document.getElementById('saveCattle').addEventListener('click', function() {
+            alert('New cattle added successfully');
+            document.getElementById('addCattleModal').querySelector('.btn-close').click();
+        });
+
+        document.getElementById('saveVaccination').addEventListener('click', function() {
+            alert('Vaccination scheduled successfully');
+            document.getElementById('scheduleVaccinationModal').querySelector('.btn-close').click();
+        });
+
+        document.getElementById('saveFarmer').addEventListener('click', function() {
+            alert('New farmer added successfully');
+            document.getElementById('addFarmerModal').querySelector('.btn-close').click();
+        });
+
+        // Export Report functionality
+        document.getElementById('exportReportBtn').addEventListener('click', function() {
+            // Create report data
+            const reportData = {
+                title: 'Dairy Farming System Report',
+                generated: new Date().toLocaleString(),
+                summary: {
+                    totalCattle: 127,
+                    activeFarmers: 24,
+                    monthlyProduction: 34250,
+                    monthlyRevenue: 12580
+                },
+                charts: ['Production Trend', 'Health Status', 'Revenue vs Costs']
+            };
+            
+            // Convert to JSON string
+            const reportJson = JSON.stringify(reportData, null, 2);
+            
+            // Create blob and download link
+            const blob = new Blob([reportJson], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dairy-farm-report-' + new Date().toISOString().split('T')[0] + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Report exported successfully as JSON file!');
+        });
+
+        // Print functionality
+        document.getElementById('printReportBtn').addEventListener('click', function() {
+            window.print();
+        });
+
+        // Initialize Charts and render initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render initial data
+            renderMilkRecords();
+            renderHealthRecords();
+
+            // Production Trend Chart
+            const productionCtx = document.getElementById('productionChart').getContext('2d');
+            new Chart(productionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                    datasets: [{
+                        label: 'Milk Production (L)',
+                        data: [32000, 33500, 34500, 36800, 35200, 37800, 39000, 38500, 39500, 41000, 42500],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+
+            // Health Status Chart
+            const healthCtx = document.getElementById('healthChart').getContext('2d');
+            new Chart(healthCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Healthy', 'Sick', 'Under Treatment'],
+                    datasets: [{
+                        data: [85, 7, 8],
+                        backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Daily Milk Production Chart
+            const dailyMilkCtx = document.getElementById('dailyMilkChart').getContext('2d');
+            new Chart(dailyMilkCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Milk Production (L)',
+                        data: [1150, 1240, 1180, 1250, 1320, 1280, 1350],
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Health Overview Chart
+            const healthOverviewCtx = document.getElementById('healthOverviewChart').getContext('2d');
+            new Chart(healthOverviewCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Vaccinated', 'Due for Vaccination', 'Under Treatment', 'Healthy'],
+                    datasets: [{
+                        label: 'Cattle Count',
+                        data: [95, 15, 8, 85],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#17a2b8']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Vaccination Chart
+            const vaccinationCtx = document.getElementById('vaccinationChart').getContext('2d');
+            new Chart(vaccinationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Vaccinations Scheduled',
+                        data: [12, 15, 8, 10, 5, 7, 14, 9, 11, 6, 13, 10],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Monthly Production Chart
+            const monthlyProductionCtx = document.getElementById('monthlyProductionChart').getContext('2d');
+            new Chart(monthlyProductionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                    datasets: [{
+                        label: 'Milk Production (L)',
+                        data: [32000, 33500, 34500, 36800, 35200, 37800, 39000, 38500, 39500, 41000, 42500],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Revenue vs Costs Chart
+            const revenueCostCtx = document.getElementById('revenueCostChart').getContext('2d');
+            new Chart(revenueCostCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+                    datasets: [
+                        {
+                            label: 'Revenue',
+                            data: [10500, 11200, 11800, 12400, 11500, 12800, 13200, 13000, 13500, 14200, 12580],
+                            backgroundColor: '#28a745'
+                        },
+                        {
+                            label: 'Costs',
+                            data: [8200, 7800, 8100, 8500, 7900, 8600, 8900, 8700, 9100, 9500, 8240],
+                            backgroundColor: '#dc3545'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+
+            // Breed Distribution Chart
+            const breedDistributionCtx = document.getElementById('breedDistributionChart').getContext('2d');
+            new Chart(breedDistributionCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Holstein', 'Jersey', 'Guernsey', 'Ayrshire'],
+                    datasets: [{
+                        data: [65, 20, 10, 5],
+                        backgroundColor: ['#667eea', '#28a745', '#ffc107', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Milk Quality Analysis Chart
+            const milkQualityCtx = document.getElementById('milkQualityChart').getContext('2d');
+            new Chart(milkQualityCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Excellent', 'Good', 'Average', 'Poor'],
+                    datasets: [{
+                        label: 'Milk Quality',
+                        data: [65, 25, 8, 2],
+                        backgroundColor: ['#28a745', '#ffc107', '#fd7e14', '#dc3545']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Farmer Performance Chart
+            const farmerPerformanceCtx = document.getElementById('farmerPerformanceChart').getContext('2d');
+            new Chart(farmerPerformanceCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Production', 'Quality', 'Efficiency', 'Health', 'Profitability'],
+                    datasets: [{
+                        label: 'Average Performance',
+                        data: [85, 78, 92, 88, 80],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: '#667eea',
+                        pointBackgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

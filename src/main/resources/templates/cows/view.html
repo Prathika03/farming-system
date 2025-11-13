@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title th:text="${cow.name} + ' - Cow Details - Dairy Farming System'">Cow Details - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <img src="/images/cow-placeholder.jpg" alt="Cow" class="rounded-circle me-3" width="60" height="60">
+                        <div>
+                            <h1 class="h2 mb-0" th:text="${cow.name}">Bella</h1>
+                            <p class="text-muted mb-0" th:text="'Tag: ' + ${cow.tagNumber}">Tag: C-001</p>
+                        </div>
+                    </div>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/cows}" class="btn btn-outline-secondary me-2">
+                            <i class="fas fa-arrow-left me-1"></i> Back
+                        </a>
+                        <a th:href="@{/cows/edit/{id}(id=${cow.id})}" class="btn btn-warning me-2">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        <a th:href="@{/milk/production?cowId={id}(id=${cow.id})}" class="btn btn-primary">
+                            <i class="fas fa-wine-bottle me-1"></i> Record Milk
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cow Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4" th:text="${cowStats?.avgMilkProduction ?: 0} + ' L'">25.5 L</div>
+                                <div class="text-muted">Avg Daily Milk</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4" th:text="${cowStats?.totalMilkThisMonth ?: 0} + ' L'">765 L</div>
+                                <div class="text-muted">This Month</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4" th:text="${cowStats?.lactationDays ?: 0}">145</div>
+                                <div class="text-muted">Lactation Days</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-warning fw-bold fs-4" th:text="${cowStats?.breedingCount ?: 0}">3</div>
+                                <div class="text-muted">Total Breedings</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Basic Information -->
+                    <div class="col-md-6">
+                        <div class="card dashboard-card mb-4">
+                            <div class="card-header">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Basic Information
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <strong>Breed:</strong>
+                                        <div th:text="${cow.breed}">Holstein</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong>Age:</strong>
+                                        <div th:text="${#temporals.format(cow.dateOfBirth, 'yyyy')}">4 years</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong>Status:</strong>
+                                        <div>
+                                            <span class="badge" th:classappend="${cow.status == 'ACTIVE'} ? 'bg-success' : 
+                                                                               ${cow.status == 'MILKING'} ? 'bg-primary' :
+                                                                               ${cow.status == 'PREGNANT'} ? 'bg-warning' :
+                                                                               ${cow.status == 'SICK'} ? 'bg-danger' : 'bg-secondary'"
+                                                  th:text="${cow.status}">Active</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <strong>Farmer:</strong>
+                                        <div th:text="${cow.farmer?.name} ?: 'Not assigned'">John Doe</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <strong>Notes:</strong>
+                                        <div th:text="${cow.notes} ?: 'No notes available'" class="text-muted">Healthy and productive cow</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health Records -->
+                        <div class="card dashboard-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-heartbeat me-2"></i>Recent Health Records</span>
+                                <a th:href="@{/health/add?cowId={id}(id=${cow.id})}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus me-1"></i> Add Record
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item" th:each="record : ${healthRecords}">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1" th:text="${record.diagnosis}">Vaccination</h6>
+                                            <small th:text="${#temporals.format(record.recordDate, 'dd/MM/yyyy')}">15/08/2024</small>
+                                        </div>
+                                        <p class="mb-1" th:text="${record.treatment}">Annual vaccination completed</p>
+                                        <small class="text-muted" th:text="'By: ' + ${record.veterinarian}">Dr. Smith</small>
+                                    </div>
+                                    <div class="list-group-item text-center" th:if="${#lists.isEmpty(healthRecords)}">
+                                        <p class="text-muted mb-0">No health records found</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breeding & Milk History -->
+                    <div class="col-md-6">
+                        <!-- Breeding History -->
+                        <div class="card dashboard-card mb-4">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-baby me-2"></i>Breeding History</span>
+                                <a th:href="@{/breeding/add?cowId={id}(id=${cow.id})}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus me-1"></i> Add Record
+                                </a>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item" th:each="breeding : ${breedingRecords}">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1" th:text="${breeding.bullInfo}">Champion Bull</h6>
+                                            <small th:text="${#temporals.format(breeding.breedingDate, 'dd/MM/yyyy')}">15/01/2024</small>
+                                        </div>
+                                        <p class="mb-1">
+                                            <span class="badge" th:classappend="${breeding.status == 'PREGNANT'} ? 'bg-warning' :
+                                                                               ${breeding.status == 'CONFIRMED_PREGNANT'} ? 'bg-success' :
+                                                                               ${breeding.status == 'CALVED'} ? 'bg-primary' : 'bg-danger'"
+                                                  th:text="${breeding.status}">Confirmed Pregnant</span>
+                                        </p>
+                                        <small class="text-muted" th:text="'Expected: ' + ${#temporals.format(breeding.expectedCalvingDate, 'dd/MM/yyyy')}">
+                                            Expected: 10/10/2024
+                                        </small>
+                                    </div>
+                                    <div class="list-group-item text-center" th:if="${#lists.isEmpty(breedingRecords)}">
+                                        <p class="text-muted mb-0">No breeding records found</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Milk Production -->
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Recent Milk Production
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 200px;">
+                                    <canvas id="milkProductionChart"></canvas>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="d-flex justify-content-between small">
+                                        <span>Today: <strong>25.5 L</strong></span>
+                                        <span>Yesterday: <strong>24.8 L</strong></span>
+                                        <span>Weekly Avg: <strong>25.2 L</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize milk production chart
+            if (typeof Chart !== 'undefined') {
+                const ctx = document.getElementById('milkProductionChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Milk Production (L)',
+                            data: [24.5, 25.2, 24.8, 25.5, 25.8, 24.9, 25.5],
+                            borderColor: '#2c5aa0',
+                            backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 20
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

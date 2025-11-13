@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milk Production Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #8e44ad;
+            --primary-light: #9b59b6;
+            --primary-dark: #7d3c98;
+            --secondary: #3498db;
+            --accent: #e67e22;
+            --light: #f9f7fd;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --gray: #95a5a6;
+            --gray-light: #ecf0f1;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-left h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .header-left p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-note {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .data-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .edit-btn {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #e67e22;
+        }
+        
+        .delete-btn {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .view-btn {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .view-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-light);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(142, 68, 173, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            background-color: var(--gray-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1100;
+            display: none;
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        @media (max-width: 768px) {
+            .header-left h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header-right {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>Milk Production Dashboard</h1>
+                <p>Track and manage your dairy production</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-outline" id="add-farmer-btn">
+                    <i class="fas fa-user-plus"></i> Add New Farmer
+                </button>
+                <button class="btn btn-success" id="add-record-btn">
+                    <i class="fas fa-plus"></i> Add New Record
+                </button>
+            </div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Production</h3>
+                <div class="stat-value">86.4 L</div>
+                <div class="stat-note">Last 7 days</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average per Cow</h3>
+                <div class="stat-value">28.8 L</div>
+                <div class="stat-note">Daily average</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Cows</h3>
+                <div class="stat-value">3</div>
+                <div class="stat-note">In production</div>
+            </div>
+            <div class="stat-card">
+                <h3>This Month</h3>
+                <div class="stat-value">245.7 L</div>
+                <div class="stat-note">Total production</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section-header">
+                <h2 class="section-title">Daily Milk Production Records</h2>
+                <div class="filters">
+                    <select class="form-control" style="width: auto; display: inline-block;">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>This month</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Cow Name</th>
+                            <th>Date</th>
+                            <th>Quantity (L)</th>
+                            <th>Session</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-table-body">
+                        <!-- Records will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Milk Production Dashboard &copy; 2024 | All Rights Reserved</p>
+        </footer>
+    </div>
+    
+    <!-- Edit Record Modal -->
+    <div class="modal" id="edit-record-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Milk Production Record</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-record-form">
+                    <div class="form-group">
+                        <label for="edit-cow-name">Cow Name</label>
+                        <select class="form-control" id="edit-cow-name" required>
+                            <option value="">Select Cow</option>
+                            <option value="Daisy">Daisy</option>
+                            <option value="Bella">Bella</option>
+                            <option value="Molly">Molly</option>
+                            <option value="Buttercup">Buttercup</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-date">Date</label>
+                        <input type="date" class="form-control" id="edit-date" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-quantity">Quantity (L)</label>
+                            <input type="number" step="0.1" class="form-control" id="edit-quantity" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-session">Session</label>
+                            <select class="form-control" id="edit-session" required>
+                                <option value="">Select Session</option>
+                                <option value="Morning">Morning</option>
+                                <option value="Evening">Evening</option>
+                                <option value="Both">Both</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancel-edit-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-edit-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Record Modal -->
+    <div class="modal" id="add-record-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Milk Production Record</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-record-form">
+                    <div class="form-group">
+                        <label for="new-cow-name">Cow Name</label>
+                        <select class="form-control" id="new-cow-name" required>
+                            <option value="">Select Cow</option>
+                            <option value="Daisy">Daisy</option>
+                            <option value="Bella">Bella</option>
+                            <option value="Molly">Molly</option>
+                            <option value="Buttercup">Buttercup</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-date">Date</label>
+                        <input type="date" class="form-control" id="new-date" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-quantity">Quantity (L)</label>
+                            <input type="number" step="0.1" class="form-control" id="new-quantity" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-session">Session</label>
+                            <select class="form-control" id="new-session" required>
+                                <option value="">Select Session</option>
+                                <option value="Morning">Morning</option>
+                                <option value="Evening">Evening</option>
+                                <option value="Both">Both</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancel-add-btn">Cancel</button>
+                <button class="btn btn-success" id="save-new-btn">Add Record</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Farmer Modal -->
+    <div class="modal" id="add-farmer-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Farmer</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-farmer-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="farmer-first-name">First Name</label>
+                            <input type="text" class="form-control" id="farmer-first-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="farmer-last-name">Last Name</label>
+                            <input type="text" class="form-control" id="farmer-last-name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="farmer-email">Email</label>
+                        <input type="email" class="form-control" id="farmer-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="farmer-phone">Phone Number</label>
+                        <input type="tel" class="form-control" id="farmer-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="farmer-address">Address</label>
+                        <textarea class="form-control" id="farmer-address" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancel-farmer-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-farmer-btn">Add Farmer</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Sample data
+        let milkRecords = [
+            { id: 1, cowName: 'Daisy', date: '2024-01-15', quantity: 25.5, session: 'Morning' },
+            { id: 2, cowName: 'Bella', date: '2024-01-15', quantity: 18.2, session: 'Morning' },
+            { id: 3, cowName: 'Daisy', date: '2024-01-14', quantity: 24.8, session: 'Evening' },
+            { id: 4, cowName: 'Bella', date: '2024-01-14', quantity: 17.9, session: 'Evening' }
+        ];
+        
+        // DOM elements
+        const recordsTableBody = document.getElementById('records-table-body');
+        const editRecordModal = document.getElementById('edit-record-modal');
+        const addRecordModal = document.getElementById('add-record-modal');
+        const addFarmerModal = document.getElementById('add-farmer-modal');
+        const notification = document.getElementById('notification');
+        
+        // Initialize the table with data
+        function renderRecordsTable() {
+            recordsTableBody.innerHTML = '';
+            
+            milkRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.cowName}</td>
+                    <td>${record.date}</td>
+                    <td>${record.quantity}</td>
+                    <td>${record.session}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view-btn" data-id="${record.id}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <button class="action-btn edit-btn" data-id="${record.id}">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn delete-btn" data-id="${record.id}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                `;
+                recordsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recordId = parseInt(e.target.closest('.edit-btn').getAttribute('data-id'));
+                    openEditModal(recordId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recordId = parseInt(e.target.closest('.delete-btn').getAttribute('data-id'));
+                    deleteRecord(recordId);
+                });
+            });
+            
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const recordId = parseInt(e.target.closest('.view-btn').getAttribute('data-id'));
+                    viewRecord(recordId);
+                });
+            });
+        }
+        
+        // Open edit modal with record data
+        function openEditModal(recordId) {
+            const record = milkRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            document.getElementById('edit-cow-name').value = record.cowName;
+            document.getElementById('edit-date').value = record.date;
+            document.getElementById('edit-quantity').value = record.quantity;
+            document.getElementById('edit-session').value = record.session;
+            
+            // Store the record ID for saving
+            document.getElementById('edit-record-form').setAttribute('data-record-id', recordId);
+            
+            editRecordModal.style.display = 'flex';
+        }
+        
+        // Delete a record
+        function deleteRecord(recordId) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                milkRecords = milkRecords.filter(record => record.id !== recordId);
+                renderRecordsTable();
+                showNotification('Record deleted successfully', 'success');
+            }
+        }
+        
+        // View a record (placeholder function)
+        function viewRecord(recordId) {
+            const record = milkRecords.find(r => r.id === recordId);
+            if (record) {
+                alert(`Viewing record for ${record.cowName}:\nDate: ${record.date}\nQuantity: ${record.quantity}L\nSession: ${record.session}`);
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Event listeners for modals
+        document.getElementById('add-record-btn').addEventListener('click', () => {
+            addRecordModal.style.display = 'flex';
+        });
+        
+        document.getElementById('add-farmer-btn').addEventListener('click', () => {
+            addFarmerModal.style.display = 'flex';
+        });
+        
+        // Close modals when clicking the close button or outside the modal
+        document.querySelectorAll('.close-btn, .modal').forEach(element => {
+            if (element.classList.contains('modal')) {
+                element.addEventListener('click', (e) => {
+                    if (e.target === element) {
+                        element.style.display = 'none';
+                    }
+                });
+            } else {
+                element.addEventListener('click', () => {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                });
+            }
+        });
+        
+        // Cancel buttons
+        document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+            editRecordModal.style.display = 'none';
+        });
+        
+        document.getElementById('cancel-add-btn').addEventListener('click', () => {
+            addRecordModal.style.display = 'none';
+        });
+        
+        document.getElementById('cancel-farmer-btn').addEventListener('click', () => {
+            addFarmerModal.style.display = 'none';
+        });
+        
+        // Save edited record
+        document.getElementById('save-edit-btn').addEventListener('click', () => {
+            const recordId = parseInt(document.getElementById('edit-record-form').getAttribute('data-record-id'));
+            const recordIndex = milkRecords.findIndex(r => r.id === recordId);
+            
+            if (recordIndex !== -1) {
+                milkRecords[recordIndex].cowName = document.getElementById('edit-cow-name').value;
+                milkRecords[recordIndex].date = document.getElementById('edit-date').value;
+                milkRecords[recordIndex].quantity = parseFloat(document.getElementById('edit-quantity').value);
+                milkRecords[recordIndex].session = document.getElementById('edit-session').value;
+                
+                renderRecordsTable();
+                editRecordModal.style.display = 'none';
+                showNotification('Record updated successfully', 'success');
+            }
+        });
+        
+        // Save new record
+        document.getElementById('save-new-btn').addEventListener('click', () => {
+            const newRecord = {
+                id: milkRecords.length > 0 ? Math.max(...milkRecords.map(r => r.id)) + 1 : 1,
+                cowName: document.getElementById('new-cow-name').value,
+                date: document.getElementById('new-date').value,
+                quantity: parseFloat(document.getElementById('new-quantity').value),
+                session: document.getElementById('new-session').value
+            };
+            
+            milkRecords.push(newRecord);
+            renderRecordsTable();
+            addRecordModal.style.display = 'none';
+            document.getElementById('add-record-form').reset();
+            showNotification('New record added successfully', 'success');
+        });
+        
+        // Save new farmer
+        document.getElementById('save-farmer-btn').addEventListener('click', () => {
+            // In a real application, you would send this data to a server
+            showNotification('New farmer added successfully', 'success');
+            addFarmerModal.style.display = 'none';
+            document.getElementById('add-farmer-form').reset();
+        });
+        
+        // Initialize the table when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecordsTable();
+            
+            // Set today's date as default for new records
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('new-date').value = today;
+            document.getElementById('edit-date').value = today;
+        });
+    </script>
+</body>
+</html>

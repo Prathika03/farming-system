@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Health Records - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        Health Records
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/health/add}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            New Health Record
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4" th:text="${stats?.totalRecords ?: 0}">156</div>
+                                <div class="text-muted">Total Records</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4" th:text="${stats?.healthyCows ?: 0}">142</div>
+                                <div class="text-muted">Healthy Cows</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-warning fw-bold fs-4" th:text="${stats?.underTreatment ?: 0}">8</div>
+                                <div class="text-muted">Under Treatment</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-danger fw-bold fs-4" th:text="${stats?.criticalCases ?: 0}">2</div>
+                                <div class="text-muted">Critical</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4" th:text="'$' + ${stats?.totalCost ?: 0}">$2,450</div>
+                                <div class="text-muted">Total Cost</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-secondary fw-bold fs-4" th:text="${stats?.vaccinationsDue ?: 0}">15</div>
+                                <div class="text-muted">Vaccinations Due</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="cowFilter" class="form-label">Cow</label>
+                                <select class="form-select" id="cowFilter">
+                                    <option value="">All Cows</option>
+                                    <option th:each="cow : ${cows}" 
+                                            th:value="${cow.id}"
+                                            th:text="${cow.name}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="statusFilter" class="form-label">Status</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="HEALTHY">Healthy</option>
+                                    <option value="UNDER_TREATMENT">Under Treatment</option>
+                                    <option value="CRITICAL">Critical</option>
+                                    <option value="RECOVERED">Recovered</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dateFilter" class="form-label">Date Range</label>
+                                <input type="date" class="form-control" id="dateFilter">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                    <i class="fas fa-refresh me-1"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Records Table -->
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-list me-2"></i>Health Records</span>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="exportRecords()">
+                                <i class="fas fa-download me-1"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Cow</th>
+                                        <th>Diagnosis</th>
+                                        <th>Treatment</th>
+                                        <th>Veterinarian</th>
+                                        <th>Cost</th>
+                                        <th>Status</th>
+                                        <th>Next Checkup</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>15 Oct 2024</td>
+                                        <td>
+                                            <div class="fw-bold">Bella</div>
+                                            <small class="text-muted">C-001</small>
+                                        </td>
+                                        <td>Routine Vaccination</td>
+                                        <td>Annual vaccination completed</td>
+                                        <td>Dr. Smith</td>
+                                        <td>$45.00</td>
+                                        <td><span class="badge bg-success">Completed</span></td>
+                                        <td>15 Oct 2025</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>10 Oct 2024</td>
+                                        <td>
+                                            <div class="fw-bold">Daisy</div>
+                                            <small class="text-muted">C-005</small>
+                                        </td>
+                                        <td>Mastitis</td>
+                                        <td>Antibiotics prescribed</td>
+                                        <td>Dr. Johnson</td>
+                                        <td>$85.00</td>
+                                        <td><span class="badge bg-warning">Under Treatment</span></td>
+                                        <td>20 Oct 2024</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Checkups -->
+                <div class="card dashboard-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Upcoming Checkups & Vaccinations
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-warning bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6>Bella - Vaccination</h6>
+                                        <p class="mb-1"><strong>Due:</strong> 20 Oct 2024</p>
+                                        <p class="mb-0"><strong>Type:</strong> Annual Booster</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-info bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6>Daisy - Follow-up</h6>
+                                        <p class="mb-1"><strong>Due:</strong> 25 Oct 2024</p>
+                                        <p class="mb-0"><strong>Reason:</strong> Mastitis Treatment</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-success bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6>Molly - Routine Check</h6>
+                                        <p class="mb-1"><strong>Due:</strong> 30 Oct 2024</p>
+                                        <p class="mb-0"><strong>Type:</strong> General Health</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        function resetFilters() {
+            document.getElementById('cowFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('dateFilter').value = '';
+        }
+
+        function exportRecords() {
+            alert('Exporting health records...');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Database Connection Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .status-card { transition: all 0.3s; }
+        .status-card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .test-result { font-family: 'Courier New', monospace; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h1 class="card-title"><i class="fas fa-database"></i> Database Connection Test</h1>
+                        <p class="card-text" th:text="${appName} + ' - Port: ' + ${port}">Dairy Farming System - Port: 8035</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Info -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card status-card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-info-circle"></i> Connection Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong><i class="fas fa-link"></i> URL:</strong> <span th:text="${databaseUrl}">jdbc:mysql://localhost:3306/dairy_farming</span></p>
+                        <p><strong><i class="fas fa-user"></i> Username:</strong> <span th:text="${username}">root</span></p>
+                        <p><strong><i class="fas fa-plug"></i> Port:</strong> <span th:text="${port}">8035</span></p>
+                        <p><strong><i class="fas fa-clock"></i> Time:</strong> <span id="currentTime"></span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card status-card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="testConnection()">
+                                <i class="fas fa-database"></i> Test Basic Connection
+                            </button>
+                            <button class="btn btn-success" onclick="testFullSetup()">
+                                <i class="fas fa-cogs"></i> Full System Test
+                            </button>
+                            <button class="btn btn-warning" onclick="healthCheck()">
+                                <i class="fas fa-heartbeat"></i> Health Check
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Display -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card status-card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-bar"></i> Test Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="connectionStatus" class="alert alert-info">
+                            <i class="fas fa-sync fa-spin"></i> Ready to test connection...
+                        </div>
+                        <pre id="testResults" class="test-result bg-light p-3 border rounded" style="max-height: 400px; overflow-y: auto; display: none;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card status-card">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-rocket"></i> Application Links</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <a th:href="@{/}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-tachometer-alt"></i> Main Dashboard
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <a th:href="@{/health}" class="btn btn-outline-success w-100" target="_blank">
+                                    <i class="fas fa-heartbeat"></i> Health Endpoint
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <a th:href="@{/test-connection}" class="btn btn-outline-info w-100" target="_blank">
+                                    <i class="fas fa-code"></i> Raw JSON Test
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update current time
+        function updateTime() {
+            document.getElementById('currentTime').textContent = new Date().toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function testConnection() {
+            const statusDiv = document.getElementById('connectionStatus');
+            const resultsPre = document.getElementById('testResults');
+            
+            statusDiv.className = 'alert alert-info';
+            statusDiv.innerHTML = '<i class="fas fa-sync fa-spin"></i> Testing database connection...';
+            resultsPre.style.display = 'none';
+            
+            fetch('/test-connection')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('HTTP error! status: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultsPre.textContent = JSON.stringify(data, null, 2);
+                    resultsPre.style.display = 'block';
+                    
+                    if (data.status === 'SUCCESS') {
+                        statusDiv.className = 'alert alert-success';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-check-circle"></i> Connection Successful!</h5>
+                            <strong>Database:</strong> ${data.database_product} ${data.mysql_version}<br>
+                            <strong>URL:</strong> ${data.connection_url}<br>
+                            <strong>Database exists:</strong> ${data.database_exists ? '✅ Yes' : '❌ No'}
+                        `;
+                    } else {
+                        statusDiv.className = 'alert alert-danger';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-times-circle"></i> Connection Failed!</h5>
+                            <strong>Error:</strong> ${data.message}<br>
+                            <strong>Type:</strong> ${data.error_type}
+                        `;
+                    }
+                })
+                .catch(error => {
+                    statusDiv.className = 'alert alert-danger';
+                    statusDiv.innerHTML = `
+                        <h5><i class="fas fa-times-circle"></i> Request Failed!</h5>
+                        <strong>Error:</strong> ${error.message}<br>
+                        <em>Check if the application is running on port 8035</em>
+                    `;
+                    resultsPre.textContent = 'Network error: ' + error.message;
+                    resultsPre.style.display = 'block';
+                });
+        }
+
+        function testFullSetup() {
+            const statusDiv = document.getElementById('connectionStatus');
+            const resultsPre = document.getElementById('testResults');
+            
+            statusDiv.className = 'alert alert-info';
+            statusDiv.innerHTML = '<i class="fas fa-sync fa-spin"></i> Testing full system setup...';
+            resultsPre.style.display = 'none';
+            
+            fetch('/test-full-setup')
+                .then(response => response.json())
+                .then(data => {
+                    resultsPre.textContent = JSON.stringify(data, null, 2);
+                    resultsPre.style.display = 'block';
+                    
+                    if (data.overall_status === 'SUCCESS') {
+                        statusDiv.className = 'alert alert-success';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-check-circle"></i> Full System Test Passed!</h5>
+                            All <strong>${data.passed_tests}</strong> tests completed successfully.
+                        `;
+                    } else {
+                        statusDiv.className = 'alert alert-warning';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-exclamation-triangle"></i> System Test Completed</h5>
+                            <strong>${data.passed_tests}</strong> tests passed, <strong>${data.failed_tests}</strong> tests failed.
+                        `;
+                    }
+                })
+                .catch(error => {
+                    statusDiv.className = 'alert alert-danger';
+                    statusDiv.innerHTML = `<h5><i class="fas fa-times-circle"></i> Full Test Failed!</h5>Error: ${error.message}`;
+                });
+        }
+
+        function healthCheck() {
+            const statusDiv = document.getElementById('connectionStatus');
+            const resultsPre = document.getElementById('testResults');
+            
+            statusDiv.className = 'alert alert-info';
+            statusDiv.innerHTML = '<i class="fas fa-sync fa-spin"></i> Performing health check...';
+            resultsPre.style.display = 'none';
+            
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    resultsPre.textContent = JSON.stringify(data, null, 2);
+                    resultsPre.style.display = 'block';
+                    
+                    if (data.status === 'UP') {
+                        statusDiv.className = 'alert alert-success';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-heartbeat"></i> System Healthy!</h5>
+                            <strong>Status:</strong> ${data.status}<br>
+                            <strong>Database:</strong> ${data.database}<br>
+                            <strong>Time:</strong> ${data.timestamp}
+                        `;
+                    } else {
+                        statusDiv.className = 'alert alert-danger';
+                        statusDiv.innerHTML = `
+                            <h5><i class="fas fa-heart-broken"></i> System Unhealthy!</h5>
+                            <strong>Status:</strong> ${data.status}<br>
+                            <strong>Database:</strong> ${data.database}<br>
+                            <strong>Error:</strong> ${data.error}
+                        `;
+                    }
+                })
+                .catch(error => {
+                    statusDiv.className = 'alert alert-danger';
+                    statusDiv.innerHTML = `<h5><i class="fas fa-times-circle"></i> Health Check Failed!</h5>Error: ${error.message}`;
+                });
+        }
+    </script>
+</body>
+</html>

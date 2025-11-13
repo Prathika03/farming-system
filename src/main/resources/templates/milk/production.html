@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Milk Production - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-wine-bottle me-2"></i>
+                        Milk Production
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/milk/records}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-1"></i>
+                            View Records
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4" th:text="${todayMilk ?: 0} + ' L'">1,250 L</div>
+                                <div class="text-muted">Today's Production</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4" th:text="${avgPerCow ?: 0} + ' L'">25.5 L</div>
+                                <div class="text-muted">Avg per Cow</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4" th:text="${milkingCows ?: 0}">185</div>
+                                <div class="text-muted">Milking Cows</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-warning fw-bold fs-4" th:text="'$' + ${todayRevenue ?: 0}">$625</div>
+                                <div class="text-muted">Today's Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Milk Entry Form -->
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-edit me-2"></i>
+                                Record Milk Production
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/milk/save}" method="post" id="milkForm">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="cowId" class="form-label">Select Cow <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="cowId" name="cowId" required>
+                                                <option value="">Choose a cow...</option>
+                                                <option th:each="cow : ${milkingCowsList}" 
+                                                        th:value="${cow.id}"
+                                                        th:text="${cow.name} + ' (Tag: ' + ${cow.tagNumber} + ')'">
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="milkingTime" class="form-label">Milking Time <span class="text-danger">*</span></label>
+                                            <input type="datetime-local" class="form-control" id="milkingTime" name="milkingTime" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="quantity" class="form-label">Quantity (Liters) <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" id="quantity" name="quantity" 
+                                                   step="0.1" min="0" required placeholder="0.0">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="pricePerLiter" class="form-label">Price per Liter ($)</label>
+                                            <input type="number" class="form-control" id="pricePerLiter" name="pricePerLiter" 
+                                                   step="0.01" min="0" value="0.50" placeholder="0.50">
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="totalValue" class="form-label">Total Value ($)</label>
+                                            <input type="number" class="form-control" id="totalValue" name="totalValue" 
+                                                   step="0.01" min="0" readonly>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="session" class="form-label">Milking Session</label>
+                                            <select class="form-select" id="session" name="session">
+                                                <option value="MORNING">Morning</option>
+                                                <option value="EVENING">Evening</option>
+                                                <option value="BOTH">Both</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="qualityNotes" class="form-label">Quality Notes</label>
+                                        <textarea class="form-control" id="qualityNotes" name="qualityNotes" rows="3" 
+                                                  placeholder="Any quality observations..."></textarea>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save me-1"></i>
+                                            Save Record
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Summary -->
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Today's Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Cow</th>
+                                                <th>Morning</th>
+                                                <th>Evening</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Bella (C-001)</td>
+                                                <td>12.5 L</td>
+                                                <td>13.0 L</td>
+                                                <td><strong>25.5 L</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Daisy (C-005)</td>
+                                                <td>11.8 L</td>
+                                                <td>12.2 L</td>
+                                                <td><strong>24.0 L</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Molly (C-012)</td>
+                                                <td>13.2 L</td>
+                                                <td>12.8 L</td>
+                                                <td><strong>26.0 L</strong></td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="table-primary">
+                                                <th>Total</th>
+                                                <th>37.5 L</th>
+                                                <th>38.0 L</th>
+                                                <th><strong>75.5 L</strong></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="card dashboard-card mt-4">
+                            <div class="card-header">
+                                <i class="fas fa-bolt me-2"></i>
+                                Quick Actions
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-primary w-100" onclick="quickEntry('MORNING')">
+                                            <i class="fas fa-sun me-1"></i>
+                                            Morning Session
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-warning w-100" onclick="quickEntry('EVENING')">
+                                            <i class="fas fa-moon me-1"></i>
+                                            Evening Session
+                                        </button>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-outline-success w-100 mt-2" onclick="batchEntry()">
+                                            <i class="fas fa-copy me-1"></i>
+                                            Batch Entry
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-calculate total value
+            const quantityInput = document.getElementById('quantity');
+            const priceInput = document.getElementById('pricePerLiter');
+            const totalInput = document.getElementById('totalValue');
+
+            function calculateTotal() {
+                const quantity = parseFloat(quantityInput.value) || 0;
+                const price = parseFloat(priceInput.value) || 0;
+                totalInput.value = (quantity * price).toFixed(2);
+            }
+
+            quantityInput.addEventListener('input', calculateTotal);
+            priceInput.addEventListener('input', calculateTotal);
+
+            // Set current time
+            const now = new Date();
+            const milkingTime = document.getElementById('milkingTime');
+            milkingTime.value = now.toISOString().slice(0, 16);
+        });
+
+        function quickEntry(session) {
+            const sessionSelect = document.getElementById('session');
+            sessionSelect.value = session;
+            
+            const now = new Date();
+            const milkingTime = document.getElementById('milkingTime');
+            
+            if (session === 'MORNING') {
+                now.setHours(6, 0, 0, 0); // 6:00 AM
+            } else {
+                now.setHours(18, 0, 0, 0); // 6:00 PM
+            }
+            
+            milkingTime.value = now.toISOString().slice(0, 16);
+            document.getElementById('quantity').focus();
+        }
+
+        function batchEntry() {
+            alert('Batch entry feature would open a modal for multiple cow entries');
+            // This would typically open a modal for batch entry
+        }
+    </script>
+</body>
+</html>s

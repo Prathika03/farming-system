@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Milk Reports - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Milk Production Reports
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary" onclick="generateReport()">
+                            <i class="fas fa-download me-1"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Filters -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-filter me-2"></i>
+                        Report Filters
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="reportType" class="form-label">Report Type</label>
+                                <select class="form-select" id="reportType">
+                                    <option value="DAILY">Daily Summary</option>
+                                    <option value="WEEKLY">Weekly Analysis</option>
+                                    <option value="MONTHLY">Monthly Report</option>
+                                    <option value="YEARLY">Yearly Overview</option>
+                                    <option value="COW_PERFORMANCE">Cow Performance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="endDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-primary w-100" onclick="loadReport()">
+                                    <i class="fas fa-chart-line me-1"></i>
+                                    Generate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Production Trend (Last 30 Days)
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 300px;">
+                                    <canvas id="productionTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Production by Cow
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 300px;">
+                                    <canvas id="cowProductionChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Statistics -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-table me-2"></i>
+                                Top Performing Cows
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Cow</th>
+                                                <th>Avg Daily (L)</th>
+                                                <th>This Month (L)</th>
+                                                <th>Trend</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Bella (C-001)</td>
+                                                <td>25.5 L</td>
+                                                <td>765 L</td>
+                                                <td><i class="fas fa-arrow-up text-success"></i> +2%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Molly (C-012)</td>
+                                                <td>24.8 L</td>
+                                                <td>744 L</td>
+                                                <td><i class="fas fa-arrow-up text-success"></i> +1%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Daisy (C-005)</td>
+                                                <td>24.0 L</td>
+                                                <td>720 L</td>
+                                                <td><i class="fas fa-minus text-warning"></i> 0%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-calculator me-2"></i>
+                                Financial Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6 mb-3">
+                                        <div class="text-primary fw-bold fs-5">$18,250</div>
+                                        <div class="text-muted">Monthly Revenue</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="text-success fw-bold fs-5">36,500 L</div>
+                                        <div class="text-muted">Monthly Production</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-info fw-bold fs-5">$0.50</div>
+                                        <div class="text-muted">Avg Price/L</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="text-warning fw-bold fs-5">24.8 L</div>
+                                        <div class="text-muted">Avg per Cow/Day</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCharts();
+        });
+
+        function loadCharts() {
+            // Production Trend Chart
+            const trendCtx = document.getElementById('productionTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '5', '10', '15', '20', '25', '30'],
+                    datasets: [{
+                        label: 'Daily Production (L)',
+                        data: [1200, 1250, 1180, 1300, 1280, 1350, 1320],
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Cow Production Chart
+            const cowCtx = document.getElementById('cowProductionChart').getContext('2d');
+            new Chart(cowCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bella', 'Molly', 'Daisy', 'Others'],
+                    datasets: [{
+                        data: [25, 20, 15, 40],
+                        backgroundColor: ['#2c5aa0', '#4CAF50', '#FF9800', '#6c757d']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function loadReport() {
+            alert('Loading report with selected filters...');
+            // Report generation logic would go here
+        }
+
+        function generateReport() {
+            alert('Generating comprehensive milk production report...');
+            // PDF report generation would go here
+        }
+    </script>
+</body>
+</html>

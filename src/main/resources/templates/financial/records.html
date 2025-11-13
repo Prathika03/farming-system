@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Financial Records - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Financial Records
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/financial/add}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            New Transaction
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Financial Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4" th:text="'$' + ${stats?.totalIncome ?: 0}">$18,250</div>
+                                <div class="text-muted">Total Income</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-danger fw-bold fs-4" th:text="'$' + ${stats?.totalExpenses ?: 0}">$12,450</div>
+                                <div class="text-muted">Total Expenses</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4" th:text="'$' + ${stats?.netProfit ?: 0}">$5,800</div>
+                                <div class="text-muted">Net Profit</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4" th:text="'$' + ${stats?.milkRevenue ?: 0}">$15,200</div>
+                                <div class="text-muted">Milk Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card dashboard-card">
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-2">
+                                        <div class="text-warning fw-bold">$4,250</div>
+                                        <div class="text-muted small">Feed Costs</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-warning fw-bold">$2,150</div>
+                                        <div class="text-muted small">Health Costs</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-warning fw-bold">$1,850</div>
+                                        <div class="text-muted small">Labor Costs</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-warning fw-bold">$1,200</div>
+                                        <div class="text-muted small">Equipment</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-warning fw-bold">$2,000</div>
+                                        <div class="text-muted small">Other Expenses</div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="text-success fw-bold">32%</div>
+                                        <div class="text-muted small">Profit Margin</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="typeFilter" class="form-label">Transaction Type</label>
+                                <select class="form-select" id="typeFilter">
+                                    <option value="">All Types</option>
+                                    <option value="INCOME">Income</option>
+                                    <option value="EXPENSE">Expense</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="categoryFilter" class="form-label">Category</label>
+                                <select class="form-select" id="categoryFilter">
+                                    <option value="">All Categories</option>
+                                    <option value="MILK_SALES">Milk Sales</option>
+                                    <option value="FEED">Feed</option>
+                                    <option value="HEALTH">Health</option>
+                                    <option value="LABOR">Labor</option>
+                                    <option value="EQUIPMENT">Equipment</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dateFromFilter" class="form-label">From Date</label>
+                                <input type="date" class="form-control" id="dateFromFilter">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="dateToFilter" class="form-label">To Date</label>
+                                <input type="date" class="form-control" id="dateToFilter">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Records Table -->
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-list me-2"></i>Financial Transactions</span>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="exportFinancialData()">
+                                <i class="fas fa-download me-1"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Cow/Farmer</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-success">
+                                        <td>15 Oct 2024</td>
+                                        <td><span class="badge bg-success">Income</span></td>
+                                        <td>Milk Sales</td>
+                                        <td>Weekly milk delivery to Dairy Co.</td>
+                                        <td class="text-success fw-bold">+$3,250.00</td>
+                                        <td>-</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-danger">
+                                        <td>14 Oct 2024</td>
+                                        <td><span class="badge bg-danger">Expense</span></td>
+                                        <td>Feed</td>
+                                        <td>Hay purchase from Green Fields</td>
+                                        <td class="text-danger fw-bold">-$450.00</td>
+                                        <td>-</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-danger">
+                                        <td>12 Oct 2024</td>
+                                        <td><span class="badge bg-danger">Expense</span></td>
+                                        <td>Health</td>
+                                        <td>Veterinary services for Daisy</td>
+                                        <td class="text-danger fw-bold">-$85.00</td>
+                                        <td>Daisy (C-005)</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" title="View">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-primary">
+                                        <th colspan="4">Total</th>
+                                        <th class="text-success">+$3,250.00</th>
+                                        <th colspan="2"></th>
+                                    </tr>
+                                    <tr class="table-primary">
+                                        <th colspan="4"></th>
+                                        <th class="text-danger">-$535.00</th>
+                                        <th colspan="2"></th>
+                                    </tr>
+                                    <tr class="table-primary">
+                                        <th colspan="4">Net</th>
+                                        <th class="text-primary">+$2,715.00</th>
+                                        <th colspan="2"></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Expense Breakdown
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 300px;">
+                                    <canvas id="expenseChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Monthly Trend
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 300px;">
+                                    <canvas id="monthlyTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Expense Breakdown Chart
+            const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+            new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Feed', 'Health', 'Labor', 'Equipment', 'Other'],
+                    datasets: [{
+                        data: [4250, 2150, 1850, 1200, 2000],
+                        backgroundColor: ['#FF9800', '#F44336', '#2196F3', '#4CAF50', '#9C27B0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Monthly Trend Chart
+            const trendCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: [16500, 17200, 17800, 18250],
+                            backgroundColor: '#4CAF50'
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [11800, 12200, 12500, 12450],
+                            backgroundColor: '#F44336'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+
+        function exportFinancialData() {
+            alert('Exporting financial data...');
+        }
+    </script>
+</body>
+</html>

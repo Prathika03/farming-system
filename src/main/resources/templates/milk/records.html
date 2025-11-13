@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Milk Records - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-list me-2"></i>
+                        Milk Production Records
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/milk/production}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            New Record
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="dateFilter" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="dateFilter">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="cowFilter" class="form-label">Cow</label>
+                                <select class="form-select" id="cowFilter">
+                                    <option value="">All Cows</option>
+                                    <option th:each="cow : ${cows}" 
+                                            th:value="${cow.id}"
+                                            th:text="${cow.name}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sessionFilter" class="form-label">Session</label>
+                                <select class="form-select" id="sessionFilter">
+                                    <option value="">All Sessions</option>
+                                    <option value="MORNING">Morning</option>
+                                    <option value="EVENING">Evening</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                    <i class="fas fa-refresh me-1"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Records Table -->
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-table me-2"></i>Production Records</span>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="exportData('csv')">
+                                <i class="fas fa-download me-1"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Cow</th>
+                                        <th>Session</th>
+                                        <th>Quantity (L)</th>
+                                        <th>Price/L</th>
+                                        <th>Total Value</th>
+                                        <th>Quality</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div>15 Oct 2024</div>
+                                            <small class="text-muted">06:30 AM</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">Bella</div>
+                                            <small class="text-muted">C-001</small>
+                                        </td>
+                                        <td><span class="badge bg-primary">Morning</span></td>
+                                        <td><strong>12.5 L</strong></td>
+                                        <td>$0.50</td>
+                                        <td>$6.25</td>
+                                        <td>
+                                            <span class="badge bg-success">Good</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-delete" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- Add more records -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        function resetFilters() {
+            document.getElementById('dateFilter').value = '';
+            document.getElementById('cowFilter').value = '';
+            document.getElementById('sessionFilter').value = '';
+        }
+
+        function exportData(format) {
+            alert(`Exporting data as ${format.toUpperCase()}`);
+            // Export functionality would be implemented here
+        }
+    </script>
+</body>
+</html>

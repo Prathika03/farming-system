@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Health Reports - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        Health & Veterinary Reports
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary" onclick="generateHealthPDF()">
+                            <i class="fas fa-file-pdf me-1"></i>
+                            Export PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Controls -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="healthPeriod" class="form-label">Report Period</label>
+                                <select class="form-select" id="healthPeriod">
+                                    <option value="MONTHLY" selected>Monthly</option>
+                                    <option value="QUARTERLY">Quarterly</option>
+                                    <option value="YEARLY">Yearly</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="healthYear" class="form-label">Year</label>
+                                <select class="form-select" id="healthYear">
+                                    <option value="2024" selected>2024</option>
+                                    <option value="2023">2023</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="healthMonth" class="form-label">Month</label>
+                                <select class="form-select" id="healthMonth">
+                                    <option value="10" selected>October</option>
+                                    <option value="9">September</option>
+                                    <option value="8">August</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-success w-100" onclick="loadHealthReport()">
+                                    <i class="fas fa-sync me-1"></i>
+                                    Generate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Overview -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-clipboard-list me-2"></i>
+                                Health Overview - October 2024
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-md-3">
+                                        <div class="text-primary fw-bold fs-3">156</div>
+                                        <div class="text-muted">Total Health Records</div>
+                                        <div class="small text-success">+12% vs last month</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-success fw-bold fs-3">142</div>
+                                        <div class="text-muted">Healthy Cows</div>
+                                        <div class="small text-success">91% of herd</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-warning fw-bold fs-3">8</div>
+                                        <div class="text-muted">Under Treatment</div>
+                                        <div class="small text-warning">5.1% of herd</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="text-danger fw-bold fs-3">2</div>
+                                        <div class="text-muted">Critical Cases</div>
+                                        <div class="small text-danger">1.3% of herd</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Charts -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Health Issues by Type
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 400px;">
+                                    <canvas id="healthIssuesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Treatment Cost Trend
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" style="height: 400px;">
+                                    <canvas id="costTrendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Common Health Issues -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Most Common Health Issues
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Health Issue</th>
+                                                <th>Cases</th>
+                                                <th>% of Total</th>
+                                                <th>Avg Cost</th>
+                                                <th>Recovery Rate</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Mastitis</td>
+                                                <td>8</td>
+                                                <td>5.1%</td>
+                                                <td>$85.00</td>
+                                                <td><span class="text-success">95%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Lameness</td>
+                                                <td>5</td>
+                                                <td>3.2%</td>
+                                                <td>$120.00</td>
+                                                <td><span class="text-warning">85%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Respiratory</td>
+                                                <td>3</td>
+                                                <td>1.9%</td>
+                                                <td>$65.00</td>
+                                                <td><span class="text-success">98%</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Digestive</td>
+                                                <td>2</td>
+                                                <td>1.3%</td>
+                                                <td>$45.00</td>
+                                                <td><span class="text-success">100%</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header">
+                                <i class="fas fa-syringe me-2"></i>
+                                Vaccination Summary
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Vaccine Type</th>
+                                                <th>Administered</th>
+                                                <th>Due This Month</th>
+                                                <th>Completion Rate</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>BVD</td>
+                                                <td>142</td>
+                                                <td>15</td>
+                                                <td>90.4%</td>
+                                                <td><span class="badge bg-success">On Track</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>IBR</td>
+                                                <td>138</td>
+                                                <td>20</td>
+                                                <td>87.3%</td>
+                                                <td><span class="badge bg-warning">Needs Attention</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Leptospirosis</td>
+                                                <td>145</td>
+                                                <td>10</td>
+                                                <td>93.5%</td>
+                                                <td><span class="badge bg-success">On Track</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Clostridial</td>
+                                                <td>140</td>
+                                                <td>18</td>
+                                                <td>88.6%</td>
+                                                <td><span class="badge bg-warning">Needs Attention</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cost Analysis -->
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-dollar-sign me-2"></i>
+                        Health Cost Analysis
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="text-center p-3 border-end">
+                                    <div class="text-primary fw-bold fs-2">$2,450</div>
+                                    <div class="text-muted">Total Health Costs</div>
+                                    <div class="small text-danger">+8.2% vs last month</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 border-end">
+                                    <div class="text-warning fw-bold fs-2">$15.70</div>
+                                    <div class="text-muted">Cost per Cow</div>
+                                    <div class="small text-danger">+6.8% vs last month</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3">
+                                    <div class="text-info fw-bold fs-2">$0.067/L</div>
+                                    <div class="text-muted">Health Cost per Liter</div>
+                                    <div class="small text-danger">+5.2% vs last month</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <h6>Cost Breakdown</h6>
+                                <ul class="list-group">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Medications</span>
+                                        <span class="fw-bold">$1,250</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Veterinary Services</span>
+                                        <span class="fw-bold">$850</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Vaccinations</span>
+                                        <span class="fw-bold">$350</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Prevention vs Treatment</h6>
+                                <div class="progress mb-2" style="height: 20px;">
+                                    <div class="progress-bar bg-success" style="width: 65%">Prevention (65%)</div>
+                                    <div class="progress-bar bg-warning" style="width: 35%">Treatment (35%)</div>
+                                </div>
+                                <p class="small text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    65% of health costs are preventive measures (vaccinations, routine checkups)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHealthCharts();
+        });
+
+        function loadHealthCharts() {
+            // Health Issues Chart
+            const issuesCtx = document.getElementById('healthIssuesChart').getContext('2d');
+            new Chart(issuesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mastitis', 'Lameness', 'Respiratory', 'Digestive', 'Other'],
+                    datasets: [{
+                        label: 'Number of Cases',
+                        data: [8, 5, 3, 2, 4],
+                        backgroundColor: '#2c5aa0'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Cost Trend Chart
+            const costCtx = document.getElementById('costTrendChart').getContext('2d');
+            new Chart(costCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jul', 'Aug', 'Sep', 'Oct'],
+                    datasets: [{
+                        label: 'Health Costs ($)',
+                        data: [1850, 2100, 2260, 2450],
+                        borderColor: '#F44336',
+                        backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function loadHealthReport() {
+            alert('Loading health report with selected parameters...');
+        }
+
+        function generateHealthPDF() {
+            alert('Generating health PDF report...');
+        }
+    </script>
+</body>
+</html>

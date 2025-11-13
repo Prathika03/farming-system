@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Manager - Cow Records</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a7c59;
+            --primary-light: #6b9d7a;
+            --secondary: #d4a574;
+            --light: #f8f5f0;
+            --dark: #333;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #2ecc71;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--primary-light);
+            margin-bottom: 20px;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--primary-light);
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .nav-item.active {
+            background-color: var(--secondary);
+            color: var(--dark);
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .header h2 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--dark);
+        }
+        
+        /* Table Styles */
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background-color: #e6f7ee;
+            color: var(--success);
+        }
+        
+        .status-breeding {
+            background-color: #fef5e6;
+            color: var(--warning);
+        }
+        
+        .status-inactive {
+            background-color: #f2f2f2;
+            color: var(--gray);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: modalFade 0.3s;
+        }
+        
+        @keyframes modalFade {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--light);
+        }
+        
+        .modal-header h3 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 124, 89, 0.2);
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* Dashboard Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card p {
+            color: #777;
+            font-weight: 600;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--success);
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.error {
+            background-color: var(--danger);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Custom Functions Panel */
+        .custom-panel {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .custom-panel h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .custom-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .custom-action {
+            background-color: var(--light);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .custom-action:hover {
+            background-color: var(--primary-light);
+            color: white;
+        }
+        
+        .user-defined-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .user-function {
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-function button {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1><i class="fas fa-tractor"></i> Farm Manager</h1>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li class="nav-item"><i class="fas fa-cow"></i> Cows</li>
+                <li class="nav-item"><i class="fas fa-wine-bottle"></i> Milk Production</li>
+                <li class="nav-item"><i class="fas fa-heartbeat"></i> Health Records</li>
+                <li class="nav-item"><i class="fas fa-baby"></i> Breeding Info</li>
+                <li class="nav-item"><i class="fas fa-chart-bar"></i> Reports</li>
+                <li class="nav-item"><i class="fas fa-cog"></i> Settings</li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2><i class="fas fa-cow"></i> Manage Cows</h2>
+                <button class="btn btn-primary" id="addCowBtn">
+                    <i class="fas fa-plus"></i> Add New Cow
+                </button>
+            </div>
+            
+            <!-- Dashboard Stats -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3 id="totalCows">4</h3>
+                    <p>Total Cows</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="activeCows">2</h3>
+                    <p>Active Cows</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="breedingCows">2</h3>
+                    <p>Breeding Cows</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avgAge">3.5</h3>
+                    <p>Average Age</p>
+                </div>
+            </div>
+            
+            <!-- Custom Functions Panel -->
+            <div class="custom-panel">
+                <h3><i class="fas fa-cogs"></i> Built-in & Custom Functions</h3>
+                <div class="custom-actions">
+                    <div class="custom-action" id="exportData">
+                        <i class="fas fa-file-export"></i> Export Data
+                    </div>
+                    <div class="custom-action" id="markAllActive">
+                        <i class="fas fa-check-circle"></i> Mark All Active
+                    </div>
+                    <div class="custom-action" id="calculateAvgAge">
+                        <i class="fas fa-calculator"></i> Calculate Average Age
+                    </div>
+                    <div class="custom-action" id="findOldest">
+                        <i class="fas fa-search"></i> Find Oldest Cow
+                    </div>
+                    <div class="custom-action" id="sortByName">
+                        <i class="fas fa-sort-alpha-down"></i> Sort by Name
+                    </div>
+                </div>
+                
+                <div class="user-defined-section">
+                    <h4><i class="fas fa-user-cog"></i> User-Defined Functions</h4>
+                    <div class="user-function">
+                        <span>Calculate Milk Yield Prediction</span>
+                        <button onclick="runUserFunction('milkYield')"><i class="fas fa-play"></i></button>
+                    </div>
+                    <div class="user-function">
+                        <span>Generate Health Report</span>
+                        <button onclick="runUserFunction('healthReport')"><i class="fas fa-play"></i></button>
+                    </div>
+                    <div class="user-function">
+                        <span>Breeding Schedule</span>
+                        <button onclick="runUserFunction('breedingSchedule')"><i class="fas fa-play"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cows Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Breed</th>
+                            <th>Age</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cowsTableBody">
+                        <!-- Cows will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Cow Modal -->
+    <div class="modal" id="cowModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-cow"></i> Add New Cow</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="cowForm">
+                    <input type="hidden" id="cowId">
+                    <div class="form-group">
+                        <label for="cowName">Name</label>
+                        <input type="text" id="cowName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cowBreed">Breed</label>
+                        <select id="cowBreed" class="form-control" required>
+                            <option value="">Select Breed</option>
+                            <option value="Holstein">Holstein</option>
+                            <option value="Jersey">Jersey</option>
+                            <option value="Guernsey">Guernsey</option>
+                            <option value="Ayrshire">Ayrshire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cowAge">Age (years)</label>
+                        <input type="number" id="cowAge" class="form-control" min="1" max="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cowStatus">Status</label>
+                        <select id="cowStatus" class="form-control" required>
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Breeding">Breeding</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveCowBtn">Save Cow</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- View Cow Modal -->
+    <div class="modal" id="viewCowModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cow"></i> Cow Details</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cowDetails">
+                    <!-- Cow details will be populated here by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="closeViewBtn">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this cow? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancelDeleteBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation completed successfully!</span>
+    </div>
+
+    <script>
+        // Sample initial data
+        let cows = [
+            { id: 'CO01', name: 'Bella', breed: 'Holstein', age: 4, status: 'Active' },
+            { id: 'CO02', name: 'Daisy', breed: 'Jersey', age: 3, status: 'Breeding' },
+            { id: 'CO03', name: 'Molly', breed: 'Guernsey', age: 5, status: 'Active' },
+            { id: 'CO04', name: 'Rosie', breed: 'Holstein', age: 2, status: 'Breeding' }
+        ];
+
+        // DOM Elements
+        const cowsTableBody = document.getElementById('cowsTableBody');
+        const addCowBtn = document.getElementById('addCowBtn');
+        const cowModal = document.getElementById('cowModal');
+        const viewCowModal = document.getElementById('viewCowModal');
+        const deleteModal = document.getElementById('deleteModal');
+        const cowForm = document.getElementById('cowForm');
+        const saveCowBtn = document.getElementById('saveCowBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const closeViewBtn = document.getElementById('closeViewBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const closeButtons = document.querySelectorAll('.close-btn');
+        const totalCows = document.getElementById('totalCows');
+        const activeCows = document.getElementById('activeCows');
+        const breedingCows = document.getElementById('breedingCows');
+        const avgAge = document.getElementById('avgAge');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Variables to track current operation
+        let currentCowId = null;
+        let isEditing = false;
+
+        // Initialize the dashboard
+        function initDashboard() {
+            renderCowsTable();
+            updateStats();
+            
+            // Event Listeners
+            addCowBtn.addEventListener('click', openAddCowModal);
+            saveCowBtn.addEventListener('click', saveCow);
+            cancelBtn.addEventListener('click', closeCowModal);
+            closeViewBtn.addEventListener('click', closeViewCowModal);
+            cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            confirmDeleteBtn.addEventListener('click', deleteCow);
+            
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    cowModal.style.display = 'none';
+                    viewCowModal.style.display = 'none';
+                    deleteModal.style.display = 'none';
+                });
+            });
+            
+            // Custom function event listeners
+            document.getElementById('exportData').addEventListener('click', exportData);
+            document.getElementById('markAllActive').addEventListener('click', markAllActive);
+            document.getElementById('calculateAvgAge').addEventListener('click', calculateAverageAge);
+            document.getElementById('findOldest').addEventListener('click', findOldestCow);
+            document.getElementById('sortByName').addEventListener('click', sortCowsByName);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === cowModal) {
+                    cowModal.style.display = 'none';
+                }
+                if (event.target === viewCowModal) {
+                    viewCowModal.style.display = 'none';
+                }
+                if (event.target === deleteModal) {
+                    deleteModal.style.display = 'none';
+                }
+            });
+        }
+
+        // Render the cows table
+        function renderCowsTable() {
+            cowsTableBody.innerHTML = '';
+            
+            if (cows.length === 0) {
+                cowsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #95a5a6;">
+                            <i class="fas fa-cow" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                            <p>No cows found. Add your first cow to get started!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            cows.forEach(cow => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${cow.id}</td>
+                    <td>${cow.name}</td>
+                    <td>${cow.breed}</td>
+                    <td>${cow.age} years</td>
+                    <td><span class="status ${getStatusClass(cow.status)}">${cow.status}</span></td>
+                    <td class="actions">
+                        <button class="action-btn btn-primary view-btn" data-id="${cow.id}">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="action-btn btn-warning edit-btn" data-id="${cow.id}">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="action-btn btn-danger delete-btn" data-id="${cow.id}">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                `;
+                
+                cowsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.view-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    viewCow(this.getAttribute('data-id'));
+                });
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    editCow(this.getAttribute('data-id'));
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    confirmDelete(this.getAttribute('data-id'));
+                });
+            });
+        }
+
+        // Get status class for styling
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Active': return 'status-active';
+                case 'Breeding': return 'status-breeding';
+                case 'Inactive': return 'status-inactive';
+                default: return '';
+            }
+        }
+
+        // Update dashboard statistics
+        function updateStats() {
+            totalCows.textContent = cows.length;
+            
+            const activeCount = cows.filter(cow => cow.status === 'Active').length;
+            activeCows.textContent = activeCount;
+            
+            const breedingCount = cows.filter(cow => cow.status === 'Breeding').length;
+            breedingCows.textContent = breedingCount;
+            
+            // Calculate average age
+            if (cows.length > 0) {
+                const totalAge = cows.reduce((sum, cow) => sum + cow.age, 0);
+                avgAge.textContent = (totalAge / cows.length).toFixed(1);
+            } else {
+                avgAge.textContent = '0';
+            }
+        }
+
+        // Open modal to add a new cow
+        function openAddCowModal() {
+            isEditing = false;
+            document.getElementById('modalTitle').textContent = 'Add New Cow';
+            cowForm.reset();
+            cowModal.style.display = 'flex';
+        }
+
+        // View cow details
+        function viewCow(id) {
+            const cow = cows.find(c => c.id === id);
+            if (cow) {
+                document.getElementById('cowDetails').innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div><strong>ID:</strong></div><div>${cow.id}</div>
+                        <div><strong>Name:</strong></div><div>${cow.name}</div>
+                        <div><strong>Breed:</strong></div><div>${cow.breed}</div>
+                        <div><strong>Age:</strong></div><div>${cow.age} years</div>
+                        <div><strong>Status:</strong></div><div><span class="status ${getStatusClass(cow.status)}">${cow.status}</span></div>
+                    </div>
+                    <div style="margin-top: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 4px;">
+                        <strong>Additional Information:</strong>
+                        <p style="margin-top: 10px;">This is the detailed view of ${cow.name}. You can see all information about this cow here.</p>
+                    </div>
+                `;
+                viewCowModal.style.display = 'flex';
+            }
+        }
+
+        // Edit cow
+        function editCow(id) {
+            const cow = cows.find(c => c.id === id);
+            if (cow) {
+                isEditing = true;
+                currentCowId = id;
+                document.getElementById('modalTitle').textContent = 'Edit Cow';
+                document.getElementById('cowId').value = cow.id;
+                document.getElementById('cowName').value = cow.name;
+                document.getElementById('cowBreed').value = cow.breed;
+                document.getElementById('cowAge').value = cow.age;
+                document.getElementById('cowStatus').value = cow.status;
+                cowModal.style.display = 'flex';
+            }
+        }
+
+        // Save cow (add or edit)
+        function saveCow() {
+            const id = document.getElementById('cowId').value;
+            const name = document.getElementById('cowName').value;
+            const breed = document.getElementById('cowBreed').value;
+            const age = document.getElementById('cowAge').value;
+            const status = document.getElementById('cowStatus').value;
+            
+            if (!name || !breed || !age || !status) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (isEditing) {
+                // Update existing cow
+                const index = cows.findIndex(c => c.id === currentCowId);
+                if (index !== -1) {
+                    cows[index] = { id: currentCowId, name, breed, age: parseInt(age), status };
+                    showToast('Cow updated successfully!');
+                }
+            } else {
+                // Add new cow
+                const newId = 'CO' + String(cows.length + 1).padStart(2, '0');
+                cows.push({ id: newId, name, breed, age: parseInt(age), status });
+                showToast('New cow added successfully!');
+            }
+            
+            renderCowsTable();
+            updateStats();
+            closeCowModal();
+        }
+
+        // Confirm deletion
+        function confirmDelete(id) {
+            currentCowId = id;
+            deleteModal.style.display = 'flex';
+        }
+
+        // Delete cow
+        function deleteCow() {
+            const cowName = cows.find(c => c.id === currentCowId).name;
+            cows = cows.filter(cow => cow.id !== currentCowId);
+            renderCowsTable();
+            updateStats();
+            closeDeleteModal();
+            showToast(`Cow "${cowName}" deleted successfully!`);
+        }
+
+        // Close modals
+        function closeCowModal() {
+            cowModal.style.display = 'none';
+        }
+        
+        function closeViewCowModal() {
+            viewCowModal.style.display = 'none';
+        }
+        
+        function closeDeleteModal() {
+            deleteModal.style.display = 'none';
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            if (type === 'error') {
+                toast.classList.add('error');
+                toast.querySelector('i').className = 'fas fa-exclamation-circle';
+            } else {
+                toast.querySelector('i').className = 'fas fa-check-circle';
+            }
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // BUILT-IN FUNCTIONS
+
+        // Export data function
+        function exportData() {
+            const dataStr = JSON.stringify(cows, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'cow_data.json';
+            link.click();
+            
+            showToast('Data exported successfully!');
+        }
+
+        // Mark all cows as active
+        function markAllActive() {
+            cows.forEach(cow => {
+                cow.status = 'Active';
+            });
+            renderCowsTable();
+            updateStats();
+            showToast('All cows marked as active!');
+        }
+
+        // Calculate average age
+        function calculateAverageAge() {
+            if (cows.length === 0) {
+                showToast('No cows to calculate average age for', 'error');
+                return;
+            }
+            
+            const totalAge = cows.reduce((sum, cow) => sum + cow.age, 0);
+            const average = (totalAge / cows.length).toFixed(1);
+            showToast(`Average age of all cows: ${average} years`);
+        }
+
+        // Find oldest cow
+        function findOldestCow() {
+            if (cows.length === 0) {
+                showToast('No cows to find oldest', 'error');
+                return;
+            }
+            
+            const oldest = cows.reduce((prev, current) => {
+                return (prev.age > current.age) ? prev : current;
+            });
+            
+            showToast(`Oldest cow: ${oldest.name} (${oldest.age} years)`);
+        }
+
+        // Sort cows by name
+        function sortCowsByName() {
+            cows.sort((a, b) => a.name.localeCompare(b.name));
+            renderCowsTable();
+            showToast('Cows sorted by name!');
+        }
+
+        // USER-DEFINED FUNCTIONS
+
+        // Run user-defined function
+        function runUserFunction(functionName) {
+            switch(functionName) {
+                case 'milkYield':
+                    calculateMilkYield();
+                    break;
+                case 'healthReport':
+                    generateHealthReport();
+                    break;
+                case 'breedingSchedule':
+                    showBreedingSchedule();
+                    break;
+                default:
+                    showToast('Function not implemented', 'error');
+            }
+        }
+
+        // Calculate milk yield prediction
+        function calculateMilkYield() {
+            if (cows.length === 0) {
+                showToast('No cows to calculate milk yield for', 'error');
+                return;
+            }
+            
+            let totalYield = 0;
+            let yieldReport = "Milk Yield Prediction:\n\n";
+            
+            cows.forEach(cow => {
+                // Simple prediction based on breed and age
+                let baseYield = 0;
+                switch(cow.breed) {
+                    case 'Holstein': baseYield = 25; break;
+                    case 'Jersey': baseYield = 20; break;
+                    case 'Guernsey': baseYield = 18; break;
+                    default: baseYield = 15;
+                }
+                
+                // Adjust for age (peak production between 4-7 years)
+                let ageFactor = 1;
+                if (cow.age >= 4 && cow.age <= 7) ageFactor = 1.2;
+                else if (cow.age > 7) ageFactor = 0.9;
+                
+                const predictedYield = (baseYield * ageFactor).toFixed(1);
+                totalYield += parseFloat(predictedYield);
+                
+                yieldReport += `${cow.name} (${cow.breed}, ${cow.age} yrs): ${predictedYield} liters/day\n`;
+            });
+            
+            yieldReport += `\nTotal predicted yield: ${totalYield.toFixed(1)} liters/day`;
+            alert(yieldReport);
+            showToast('Milk yield prediction calculated!');
+        }
+
+        // Generate health report
+        function generateHealthReport() {
+            if (cows.length === 0) {
+                showToast('No cows to generate health report for', 'error');
+                return;
+            }
+            
+            let healthReport = "Health Report:\n\n";
+            let healthyCount = 0;
+            
+            cows.forEach(cow => {
+                // Simple health assessment based on age and status
+                let healthStatus = "Good";
+                if (cow.age > 8) healthStatus = "Monitor closely";
+                if (cow.status === 'Inactive') healthStatus = "Needs attention";
+                
+                if (healthStatus === "Good") healthyCount++;
+                
+                healthReport += `${cow.name}: ${healthStatus}\n`;
+            });
+            
+            const healthPercentage = ((healthyCount / cows.length) * 100).toFixed(1);
+            healthReport += `\nOverall herd health: ${healthPercentage}%`;
+            
+            alert(healthReport);
+            showToast('Health report generated!');
+        }
+
+        // Show breeding schedule
+        function showBreedingSchedule() {
+            const breedingCowsList = cows.filter(cow => cow.status === 'Breeding');
+            
+            if (breedingCowsList.length === 0) {
+                showToast('No cows in breeding status', 'error');
+                return;
+            }
+            
+            let schedule = "Breeding Schedule:\n\n";
+            
+            breedingCowsList.forEach(cow => {
+                // Simple schedule based on cow's name (for demo purposes)
+                const daysToBreeding = (cow.name.length * 7) % 30;
+                const breedingDate = new Date();
+                breedingDate.setDate(breedingDate.getDate() + daysToBreeding);
+                
+                schedule += `${cow.name}: Expected breeding in ${daysToBreeding} days (${breedingDate.toDateString()})\n`;
+            });
+            
+            alert(schedule);
+            showToast('Breeding schedule generated!');
+        }
+
+        // Initialize the dashboard when the page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

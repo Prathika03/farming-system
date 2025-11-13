@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Breeding Records - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-baby me-2"></i>
+                        Breeding Records
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/breeding/add}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            Add New Record
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Alert Messages -->
+                <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card primary">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.totalRecords ?: 0}">0</div>
+                                <div class="stat-label">Total Records</div>
+                                <i class="fas fa-list fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card success">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.pregnantCows ?: 0}">0</div>
+                                <div class="stat-label">Pregnant</div>
+                                <i class="fas fa-heart fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card warning">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.calvedThisMonth ?: 0}">0</div>
+                                <div class="stat-label">Calved This Month</div>
+                                <i class="fas fa-baby fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card info">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.successRate ?: 0} + '%'">0%</div>
+                                <div class="stat-label">Success Rate</div>
+                                <i class="fas fa-chart-line fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card secondary">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.dueThisMonth ?: 0}">0</div>
+                                <div class="stat-label">Due This Month</div>
+                                <i class="fas fa-calendar-alt fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xl-2 col-md-4 mb-3">
+                        <div class="card dashboard-card stat-card danger">
+                            <div class="card-body text-center">
+                                <div class="stat-number" th:text="${stats?.failedBreedings ?: 0}">0</div>
+                                <div class="stat-label">Failed</div>
+                                <i class="fas fa-times fa-2x opacity-50 mt-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="searchInput" class="form-label">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Search cows, bulls...">
+                                    <button class="btn btn-outline-primary" type="button" id="searchButton">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <label for="statusFilter" class="form-label">Status</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="PREGNANT">Pregnant</option>
+                                    <option value="CONFIRMED_PREGNANT">Confirmed Pregnant</option>
+                                    <option value="NOT_PREGNANT">Not Pregnant</option>
+                                    <option value="CALVED">Calved</option>
+                                    <option value="FAILED">Failed</option>
+                                    <option value="ABORTED">Aborted</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <label for="methodFilter" class="form-label">Method</label>
+                                <select class="form-select" id="methodFilter">
+                                    <option value="">All Methods</option>
+                                    <option value="NATURAL">Natural Mating</option>
+                                    <option value="ARTIFICIAL_INSEMINATION">Artificial Insemination</option>
+                                    <option value="EMBRYO_TRANSFER">Embryo Transfer</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <label for="dateFromFilter" class="form-label">From Date</label>
+                                <input type="date" class="form-control" id="dateFromFilter">
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <label for="dateToFilter" class="form-label">To Date</label>
+                                <input type="date" class="form-control" id="dateToFilter">
+                            </div>
+                            
+                            <div class="col-md-1">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-outline-secondary w-100" id="resetFilters">
+                                    <i class="fas fa-refresh"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breeding Records Table -->
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="fas fa-list me-2"></i>
+                            Breeding Records
+                        </span>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-download me-1"></i> Export
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-export="csv" data-table="breedingTable">CSV</a></li>
+                                <li><a class="dropdown-item" href="#" data-export="excel" data-table="breedingTable">Excel</a></li>
+                                <li><a class="dropdown-item" href="#" data-export="pdf" data-table="breedingTable">PDF</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="breedingTable" data-searchable="true">
+                                <thead>
+                                    <tr>
+                                        <th data-sortable="true">ID</th>
+                                        <th data-sortable="true">Cow</th>
+                                        <th data-sortable="true">Breeding Date</th>
+                                        <th data-sortable="true">Expected Calving</th>
+                                        <th data-sortable="true">Bull Info</th>
+                                        <th data-sortable="true">Method</th>
+                                        <th data-sortable="true">Status</th>
+                                        <th data-sortable="true">Veterinarian</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Sample Data - Replace with Thymeleaf iteration -->
+                                    <tr class="breeding-record">
+                                        <td>BR-001</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cow text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold">Bella</div>
+                                                    <small class="text-muted">Tag: C-001</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>15 Jan 2024</div>
+                                            <small class="text-muted">283 days ago</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-success">10 Oct 2024</div>
+                                            <small class="text-muted">In 15 days</small>
+                                        </td>
+                                        <td>Champion Bull</td>
+                                        <td>
+                                            <span class="badge bg-info">AI</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">Confirmed Pregnant</span>
+                                        </td>
+                                        <td>Dr. Smith</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="breeding-record">
+                                        <td>BR-002</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cow text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold">Daisy</div>
+                                                    <small class="text-muted">Tag: C-005</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>20 Mar 2024</div>
+                                            <small class="text-muted">208 days ago</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-warning">28 Dec 2024</div>
+                                            <small class="text-muted">In 118 days</small>
+                                        </td>
+                                        <td>Thunder</td>
+                                        <td>
+                                            <span class="badge bg-secondary">Natural</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning">Pregnant</span>
+                                        </td>
+                                        <td>Dr. Johnson</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="breeding-record">
+                                        <td>BR-003</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cow text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold">Molly</div>
+                                                    <small class="text-muted">Tag: C-012</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>05 Feb 2024</div>
+                                            <small class="text-muted">251 days ago</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-success">15 Nov 2024</div>
+                                            <small class="text-muted">Recently calved</small>
+                                        </td>
+                                        <td>Maximus</td>
+                                        <td>
+                                            <span class="badge bg-info">AI</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary">Calved</span>
+                                        </td>
+                                        <td>Dr. Wilson</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <tr class="breeding-record">
+                                        <td>BR-004</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cow text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold">Buttercup</div>
+                                                    <small class="text-muted">Tag: C-008</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div>10 Apr 2024</div>
+                                            <small class="text-muted">187 days ago</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-danger">18 Jan 2025</div>
+                                            <small class="text-muted">Failed</small>
+                                        </td>
+                                        <td>Apollo</td>
+                                        <td>
+                                            <span class="badge bg-info">AI</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-danger">Failed</span>
+                                        </td>
+                                        <td>Dr. Brown</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Thymeleaf iteration example (commented out) -->
+                                    <!--
+                                    <tr th:each="record : ${breedingRecords}" class="breeding-record">
+                                        <td th:text="'BR-' + ${record.id}">BR-001</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-cow text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-bold" th:text="${record.cow.name}">Bella</div>
+                                                    <small class="text-muted" th:text="'Tag: ' + ${record.cow.tagNumber}">Tag: C-001</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div th:text="${#temporals.format(record.breedingDate, 'dd MMM yyyy')}">15 Jan 2024</div>
+                                            <small class="text-muted" th:text="${#temporals.format(record.breedingDate, 'dd MMM yyyy')}">283 days ago</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold" 
+                                                 th:classappend="${record.status == 'CALVED'} ? 'text-success' : 
+                                                                 ${record.expectedCalvingDate < today} ? 'text-danger' : 'text-warning'"
+                                                 th:text="${#temporals.format(record.expectedCalvingDate, 'dd MMM yyyy')}">
+                                                10 Oct 2024
+                                            </div>
+                                            <small class="text-muted" th:text="${record.status == 'CALVED'} ? 'Calved' : 'In ' + ${daysUntilDue} + ' days'">
+                                                In 15 days
+                                            </small>
+                                        </td>
+                                        <td th:text="${record.bullInfo}">Champion Bull</td>
+                                        <td>
+                                            <span th:if="${record.breedingMethod == 'ARTIFICIAL_INSEMINATION'}" class="badge bg-info">AI</span>
+                                            <span th:if="${record.breedingMethod == 'NATURAL'}" class="badge bg-secondary">Natural</span>
+                                            <span th:if="${record.breedingMethod == 'EMBRYO_TRANSFER'}" class="badge bg-primary">Embryo</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${record.status == 'PREGNANT'}" class="badge bg-warning">Pregnant</span>
+                                            <span th:if="${record.status == 'CONFIRMED_PREGNANT'}" class="badge bg-success">Confirmed Pregnant</span>
+                                            <span th:if="${record.status == 'CALVED'}" class="badge bg-primary">Calved</span>
+                                            <span th:if="${record.status == 'FAILED'}" class="badge bg-danger">Failed</span>
+                                            <span th:if="${record.status == 'ABORTED'}" class="badge bg-dark">Aborted</span>
+                                        </td>
+                                        <td th:text="${record.veterinarian}">Dr. Smith</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a th:href="@{/breeding/view/{id}(id=${record.id})}" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a th:href="@{/breeding/edit/{id}(id=${record.id})}" class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/breeding/delete/{id}(id=${record.id})}" class="btn btn-outline-danger btn-delete" data-bs-toggle="tooltip" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- No Results Message -->
+                        <div id="noResults" class="text-center py-4" style="display: none;">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No breeding records found</h5>
+                            <p class="text-muted">Try adjusting your search criteria or add a new record.</p>
+                            <a th:href="@{/breeding/add}" class="btn btn-primary mt-2">
+                                <i class="fas fa-plus me-1"></i>
+                                Add New Record
+                            </a>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav aria-label="Breeding records pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#">Previous</a>
+                                </li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Upcoming Calvings Card -->
+                <div class="card dashboard-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Upcoming Calvings (Next 30 Days)
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-title">Bella</h6>
+                                                <p class="card-text mb-1">
+                                                    <small class="text-muted">Tag: C-001</small>
+                                                </p>
+                                                <p class="card-text">
+                                                    <i class="fas fa-clock me-1 text-warning"></i>
+                                                    <strong>Due: Oct 10, 2024</strong>
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-warning">15 days</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-title">Rosie</h6>
+                                                <p class="card-text mb-1">
+                                                    <small class="text-muted">Tag: C-015</small>
+                                                </p>
+                                                <p class="card-text">
+                                                    <i class="fas fa-clock me-1 text-warning"></i>
+                                                    <strong>Due: Oct 25, 2024</strong>
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-warning">30 days</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <h6 class="card-title">Daisy</h6>
+                                                <p class="card-text mb-1">
+                                                    <small class="text-muted">Tag: C-005</small>
+                                                </p>
+                                                <p class="card-text">
+                                                    <i class="fas fa-clock me-1 text-info"></i>
+                                                    <strong>Due: Dec 28, 2024</strong>
+                                                </p>
+                                            </div>
+                                            <span class="badge bg-info">118 days</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize breeding records functionality
+            initBreedingRecords();
+        });
+
+        function initBreedingRecords() {
+            // Initialize filters
+            initFilters();
+            
+            // Initialize table sorting
+            initTableSorting();
+            
+            // Initialize quick actions
+            initQuickActions();
+        }
+
+        function initFilters() {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const methodFilter = document.getElementById('methodFilter');
+            const dateFromFilter = document.getElementById('dateFromFilter');
+            const dateToFilter = document.getElementById('dateToFilter');
+            const resetButton = document.getElementById('resetFilters');
+
+            // Apply filters function
+            function applyFilters() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusValue = statusFilter.value;
+                const methodValue = methodFilter.value;
+                const dateFromValue = dateFromFilter.value;
+                const dateToValue = dateToFilter.value;
+
+                const records = document.querySelectorAll('.breeding-record');
+                let visibleCount = 0;
+
+                records.forEach(record => {
+                    const rowText = record.textContent.toLowerCase();
+                    const statusBadge = record.querySelector('.badge');
+                    const methodBadge = record.querySelectorAll('.badge')[1];
+                    const dateCell = record.querySelector('td:nth-child(3) div');
+
+                    let matchesSearch = !searchTerm || rowText.includes(searchTerm);
+                    let matchesStatus = !statusValue || (statusBadge && statusBadge.textContent.toLowerCase().includes(statusValue.toLowerCase()));
+                    let matchesMethod = !methodValue || (methodBadge && methodBadge.textContent.toLowerCase().includes(methodValue.toLowerCase()));
+                    let matchesDate = true;
+
+                    // Date filtering logic would go here
+
+                    if (matchesSearch && matchesStatus && matchesMethod && matchesDate) {
+                        record.style.display = '';
+                        visibleCount++;
+                    } else {
+                        record.style.display = 'none';
+                    }
+                });
+
+                // Show/hide no results message
+                const noResults = document.getElementById('noResults');
+                if (noResults) {
+                    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+                }
+            }
+
+            // Event listeners for filters
+            if (searchInput) searchInput.addEventListener('input', applyFilters);
+            if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+            if (methodFilter) methodFilter.addEventListener('change', applyFilters);
+            if (dateFromFilter) dateFromFilter.addEventListener('change', applyFilters);
+            if (dateToFilter) dateToFilter.addEventListener('change', applyFilters);
+
+            // Reset filters
+            if (resetButton) {
+                resetButton.addEventListener('click', function() {
+                    searchInput.value = '';
+                    statusFilter.value = '';
+                    methodFilter.value = '';
+                    dateFromFilter.value = '';
+                    dateToFilter.value = '';
+                    applyFilters();
+                });
+            }
+        }
+
+        function initTableSorting() {
+            // Table sorting is handled by the main script.js
+            console.log('Table sorting initialized');
+        }
+
+        function initQuickActions() {
+            // Add quick status update buttons
+            const actionButtons = document.querySelectorAll('[data-quick-action]');
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const action = this.getAttribute('data-quick-action');
+                    const recordId = this.closest('tr').querySelector('td:first-child').textContent;
+                    
+                    switch (action) {
+                        case 'confirm-pregnancy':
+                            updateBreedingStatus(recordId, 'CONFIRMED_PREGNANT');
+                            break;
+                        case 'mark-calved':
+                            updateBreedingStatus(recordId, 'CALVED');
+                            break;
+                        case 'mark-failed':
+                            updateBreedingStatus(recordId, 'FAILED');
+                            break;
+                    }
+                });
+            });
+        }
+
+        function updateBreedingStatus(recordId, newStatus) {
+            if (confirm(`Are you sure you want to mark record ${recordId} as ${newStatus}?`)) {
+                // In a real application, this would be an AJAX call to the server
+                console.log(`Updating record ${recordId} to status: ${newStatus}`);
+                
+                // Simulate API call
+                DairyFarmingApp.showNotification(`Record ${recordId} updated to ${newStatus}`, 'success');
+                
+                // Reload the page or update the row dynamically
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        }
+
+        // Add breeding-specific functions to DairyFarmingApp
+        if (typeof DairyFarmingApp !== 'undefined') {
+            DairyFarmingApp.breeding = {
+                applyFilters: function() {
+                    initFilters();
+                },
+                exportRecords: function(format) {
+                    DairyFarmingApp.exportData('breedingTable', format);
+                }
+            };
+        }
+    </script>
+
+    <style>
+        .stat-card.info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+        
+        .breeding-record:hover {
+            background-color: rgba(44, 90, 160, 0.05);
+        }
+        
+        .badge.bg-info {
+            background-color: #17a2b8 !important;
+        }
+        
+        .badge.bg-secondary {
+            background-color: #6c757d !important;
+        }
+        
+        .badge.bg-primary {
+            background-color: #2c5aa0 !important;
+        }
+        
+        .badge.bg-dark {
+            background-color: #343a40 !important;
+        }
+        
+        .card.bg-light {
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</body>
+</html>

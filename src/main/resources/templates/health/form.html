@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title th:text="(${healthRecord?.id} ? 'Edit' : 'Add') + ' Health Record - Dairy Farming System'">Add Health Record - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        <span th:text="${healthRecord?.id} ? 'Edit Health Record' : 'Add Health Record'">Add Health Record</span>
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/health/records}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Back to Records
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-edit me-2"></i>
+                        Health Record Information
+                    </div>
+                    <div class="card-body">
+                        <form th:action="${healthRecord?.id} ? @{/health/update/{id}(id=${healthRecord.id}) : @{/health/save}" 
+                              th:object="${healthRecord}" method="post" id="healthForm">
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="cow" class="form-label">Select Cow <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="cow" th:field="*{cow}" required>
+                                        <option value="">Choose a cow...</option>
+                                        <option th:each="cow : ${cows}" 
+                                                th:value="${cow.id}"
+                                                th:text="${cow.name} + ' (Tag: ' + ${cow.tagNumber} + ')'">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="recordDate" class="form-label">Record Date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="recordDate" th:field="*{recordDate}" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="symptoms" class="form-label">Symptoms</label>
+                                    <textarea class="form-control" id="symptoms" th:field="*{symptoms}" rows="3" 
+                                              placeholder="Describe observed symptoms..."></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="diagnosis" class="form-label">Diagnosis <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="diagnosis" th:field="*{diagnosis}" rows="3" 
+                                              placeholder="Enter diagnosis..." required></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="treatment" class="form-label">Treatment <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="treatment" th:field="*{treatment}" rows="3" 
+                                              placeholder="Describe treatment plan..." required></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="medications" class="form-label">Medications</label>
+                                    <textarea class="form-control" id="medications" th:field="*{medications}" rows="3" 
+                                              placeholder="List medications and dosage..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <label for="veterinarian" class="form-label">Veterinarian</label>
+                                    <input type="text" class="form-control" id="veterinarian" th:field="*{veterinarian}" 
+                                           placeholder="Veterinarian name">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="cost" class="form-label">Cost ($)</label>
+                                    <input type="number" class="form-control" id="cost" th:field="*{cost}" 
+                                           step="0.01" min="0" placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" th:field="*{status}">
+                                        <option value="UNDER_TREATMENT">Under Treatment</option>
+                                        <option value="TREATMENT_COMPLETED">Treatment Completed</option>
+                                        <option value="RECOVERED">Recovered</option>
+                                        <option value="CRITICAL">Critical</option>
+                                        <option value="MONITORING">Monitoring</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="nextCheckup" class="form-label">Next Checkup Date</label>
+                                    <input type="date" class="form-control" id="nextCheckup" th:field="*{nextCheckup}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="recordType" class="form-label">Record Type</label>
+                                    <select class="form-select" id="recordType" th:field="*{recordType}">
+                                        <option value="GENERAL_CHECKUP">General Checkup</option>
+                                        <option value="VACCINATION">Vaccination</option>
+                                        <option value="TREATMENT">Treatment</option>
+                                        <option value="EMERGENCY">Emergency</option>
+                                        <option value="ROUTINE">Routine</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a th:href="@{/health/records}" class="btn btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    <span th:text="${healthRecord?.id} ? 'Update Record' : 'Save Record'">Save Record</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

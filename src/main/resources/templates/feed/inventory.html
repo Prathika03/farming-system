@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Feed Inventory - Dairy Farming System</title>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-seedling me-2"></i>
+                        Feed Inventory
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a th:href="@{/feed/add}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i>
+                            Add Feed Stock
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Inventory Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-primary fw-bold fs-4">8,450 kg</div>
+                                <div class="text-muted">Total Stock</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-success fw-bold fs-4">5</div>
+                                <div class="text-muted">Feed Types</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-warning fw-bold fs-4">$4,250</div>
+                                <div class="text-muted">Inventory Value</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <div class="text-info fw-bold fs-4">245 kg/day</div>
+                                <div class="text-muted">Avg Consumption</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alerts -->
+                <div class="alert alert-warning mb-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Low Stock Alert:</strong> Hay and Minerals are running low. Please reorder soon.
+                </div>
+
+                <!-- Feed Inventory Table -->
+                <div class="card dashboard-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-list me-2"></i>Feed Inventory</span>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary" onclick="exportInventory()">
+                                <i class="fas fa-download me-1"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Feed Type</th>
+                                        <th>Current Stock</th>
+                                        <th>Unit</th>
+                                        <th>Last Purchase</th>
+                                        <th>Supplier</th>
+                                        <th>Unit Cost</th>
+                                        <th>Total Value</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Hay</strong></td>
+                                        <td>
+                                            <div>2,450 kg</div>
+                                            <div class="progress mt-1" style="height: 5px;">
+                                                <div class="progress-bar bg-warning" style="width: 45%"></div>
+                                            </div>
+                                        </td>
+                                        <td>kg</td>
+                                        <td>01 Oct 2024</td>
+                                        <td>Green Fields Co.</td>
+                                        <td>$0.15</td>
+                                        <td>$367.50</td>
+                                        <td><span class="badge bg-warning">Low Stock</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-warning" title="Update Stock">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-info" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Grains</strong></td>
+                                        <td>
+                                            <div>1,850 kg</div>
+                                            <div class="progress mt-1" style="height: 5px;">
+                                                <div class="progress-bar bg-success" style="width: 65%"></div>
+                                            </div>
+                                        </td>
+                                        <td>kg</td>
+                                        <td>15 Sep 2024</td>
+                                        <td>Grain Masters</td>
+                                        <td>$0.25</td>
+                                        <td>$462.50</td>
+                                        <td><span class="badge bg-success">Adequate</span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-warning" title="Update Stock">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-outline-info" title="View History">
+                                                    <i class="fas fa-history"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consumption Chart -->
+                <div class="card dashboard-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Feed Consumption Trend (Last 30 Days)
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 300px;">
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Consumption Chart
+            const ctx = document.getElementById('consumptionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [
+                        {
+                            label: 'Hay (kg)',
+                            data: [1800, 1750, 1700, 1650],
+                            borderColor: '#FF9800',
+                            backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Grains (kg)',
+                            data: [1200, 1250, 1300, 1350],
+                            borderColor: '#4CAF50',
+                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+
+        function exportInventory() {
+            alert('Exporting feed inventory...');
+        }
+    </script>
+</body>
+</html>

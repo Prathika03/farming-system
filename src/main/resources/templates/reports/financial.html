@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head">
+    <title>Financial Reports - Dairy Farming System</title>
+    <style>
+        .card-header {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .card-header:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+        }
+        
+        .card-header.collapsed .expand-icon {
+            transform: rotate(0deg);
+        }
+        
+        .card-header .expand-icon {
+            transition: transform 0.3s;
+            transform: rotate(180deg);
+        }
+        
+        .financial-details {
+            transition: max-height 0.3s ease-out;
+            overflow: hidden;
+        }
+        
+        .financial-details.collapsed {
+            max-height: 0;
+        }
+        
+        .financial-details.expanded {
+            max-height: 1000px;
+        }
+        
+        .download-section-btn {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Financial Reports
+                    </h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <button class="btn btn-primary" onclick="generateFinancialPDF()">
+                            <i class="fas fa-file-pdf me-1"></i>
+                            Export Full PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Controls -->
+                <div class="card dashboard-card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label for="financialPeriod" class="form-label">Report Period</label>
+                                <select class="form-select" id="financialPeriod">
+                                    <option value="MONTHLY" selected>Monthly</option>
+                                    <option value="QUARTERLY">Quarterly</option>
+                                    <option value="YEARLY">Yearly</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="financialYear" class="form-label">Year</label>
+                                <select class="form-select" id="financialYear">
+                                    <option value="2024" selected>2024</option>
+                                    <option value="2023">2023</option>
+                                    <option value="2022">2022</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="financialMonth" class="form-label">Month</label>
+                                <select class="form-select" id="financialMonth">
+                                    <option value="10" selected>October</option>
+                                    <option value="9">September</option>
+                                    <option value="8">August</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-success w-100" onclick="loadFinancialReport()">
+                                    <i class="fas fa-sync me-1"></i>
+                                    Generate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Overview -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card dashboard-card">
+                            <div class="card-header d-flex justify-content-between align-items-center" 
+                                 data-bs-toggle="collapse" 
+                                 data-bs-target="#financialOverviewDetails" 
+                                 aria-expanded="true" 
+                                 aria-controls="financialOverviewDetails">
+                                <div>
+                                    <i class="fas fa-chart-bar me-2"></i>
+                                    Financial Overview - October 2024
+                                </div>
+                                <i class="fas fa-chevron-down expand-icon"></i>
+                            </div>
+                            <div id="financialOverviewDetails" class="financial-details expanded">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h5>Income Summary</h5>
+                                            <table class="table table-sm">
+                                                <tr>
+                                                    <td>Milk Sales</td>
+                                                    <td class="text-end">$15,250.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Animal Sales</td>
+                                                    <td class="text-end">$3,500.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Other Income</td>
+                                                    <td class="text-end">$750.00</td>
+                                                </tr>
+                                                <tr class="table-success">
+                                                    <td><strong>Total Income</strong></td>
+                                                    <td class="text-end"><strong>$19,500.00</strong></td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Expense Summary</h5>
+                                            <table class="table table-sm">
+                                                <tr>
+                                                    <td>Feed & Nutrition</td>
+                                                    <td class="text-end">$6,200.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Veterinary Care</td>
+                                                    <td class="text-end">$1,500.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Labor Costs</td>
+                                                    <td class="text-end">$4,800.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Utilities & Maintenance</td>
+                                                    <td class="text-end">$1,200.00</td>
+                                                </tr>
+                                                <tr class="table-danger">
+                                                    <td><strong>Total Expenses</strong></td>
+                                                    <td class="text-end"><strong>$13,700.00</strong></td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-md-12">
+                                            <div class="alert alert-info">
+                                                <h6>Net Profit: <span class="text-success">$5,800.00</span></h6>
+                                                <small>Profit Margin: 29.7%</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary download-section-btn" onclick="downloadSectionPDF('financialOverview')">
+                                        <i class="fas fa-download me-1"></i>
+                                        Download This Section as PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Financial Sections -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header d-flex justify-content-between align-items-center" 
+                                 data-bs-toggle="collapse" 
+                                 data-bs-target="#incomeBreakdownDetails" 
+                                 aria-expanded="false" 
+                                 aria-controls="incomeBreakdownDetails">
+                                <div>
+                                    <i class="fas fa-money-bill-wave me-2"></i>
+                                    Income Breakdown
+                                </div>
+                                <i class="fas fa-chevron-down expand-icon"></i>
+                            </div>
+                            <div id="incomeBreakdownDetails" class="financial-details collapsed">
+                                <div class="card-body">
+                                    <canvas id="incomeChart" width="400" height="200"></canvas>
+                                    <button class="btn btn-sm btn-outline-primary download-section-btn" onclick="downloadSectionPDF('incomeBreakdown')">
+                                        <i class="fas fa-download me-1"></i>
+                                        Download This Section as PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card dashboard-card">
+                            <div class="card-header d-flex justify-content-between align-items-center" 
+                                 data-bs-toggle="collapse" 
+                                 data-bs-target="#expenseBreakdownDetails" 
+                                 aria-expanded="false" 
+                                 aria-controls="expenseBreakdownDetails">
+                                <div>
+                                    <i class="fas fa-receipt me-2"></i>
+                                    Expense Breakdown
+                                </div>
+                                <i class="fas fa-chevron-down expand-icon"></i>
+                            </div>
+                            <div id="expenseBreakdownDetails" class="financial-details collapsed">
+                                <div class="card-body">
+                                    <canvas id="expenseChart" width="400" height="200"></canvas>
+                                    <button class="btn btn-sm btn-outline-primary download-section-btn" onclick="downloadSectionPDF('expenseBreakdown')">
+                                        <i class="fas fa-download me-1"></i>
+                                        Download This Section as PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Bootstrap collapse functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners to all collapsible headers
+            const collapseHeaders = document.querySelectorAll('.card-header[data-bs-toggle="collapse"]');
+            
+            collapseHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-bs-target');
+                    const target = document.querySelector(targetId);
+                    
+                    // Toggle expanded/collapsed class
+                    if (target.classList.contains('expanded')) {
+                        target.classList.remove('expanded');
+                        target.classList.add('collapsed');
+                        this.classList.add('collapsed');
+                    } else {
+                        target.classList.remove('collapsed');
+                        target.classList.add('expanded');
+                        this.classList.remove('collapsed');
+                    }
+                });
+            });
+            
+            // Initialize charts (simplified example)
+            initializeCharts();
+        });
+        
+        function initializeCharts() {
+            // This is a simplified example - you would use a charting library like Chart.js
+            console.log("Charts would be initialized here");
+        }
+        
+        function loadFinancialReport() {
+            // This function would load financial data based on selected filters
+            const period = document.getElementById('financialPeriod').value;
+            const year = document.getElementById('financialYear').value;
+            const month = document.getElementById('financialMonth').value;
+            
+            console.log(`Loading financial report for ${period}, ${year}, month ${month}`);
+            // In a real application, this would make an API call to fetch the data
+        }
+        
+        function generateFinancialPDF() {
+            // This function would generate a PDF of the entire financial report
+            console.log("Generating full financial PDF");
+            // In a real application, this would use a PDF generation library
+        }
+        
+        function downloadSectionPDF(sectionId) {
+            // This function would generate a PDF for a specific section
+            console.log(`Downloading PDF for section: ${sectionId}`);
+            // In a real application, this would use a PDF generation library
+            // and would only include the content of the specified section
+        }
+    </script>
+</body>
+</html>
